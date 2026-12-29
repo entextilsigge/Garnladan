@@ -85,11 +85,14 @@ const PHOTO_COLOR_CODE: Record<string, string> = {
 
 /** Färgnamnet som fotot visar, om vi vet det. */
 export function colorOfPhoto(product: Product, image: ProductImage): string | undefined {
+  const own = product.colorways.find((c) => c.image?.id === image.id);
+  if (own) return own.name;
   const code = PHOTO_COLOR_CODE[image.id];
   return code ? product.colorways.find((c) => c.name.endsWith(`(${code})`))?.name : undefined;
 }
 
-/** Fotot som visar en viss färg, om det finns. */
+/** Fotot som visar en viss färg, om det finns: färgens egen bild, annars ett ur galleriet. */
 export function photoForColor(product: Product, colorName: string): ProductImage | undefined {
-  return product.images?.find((image) => colorOfPhoto(product, image) === colorName);
+  const own = product.colorways.find((c) => c.name === colorName)?.image;
+  return own ?? product.images?.find((image) => colorOfPhoto(product, image) === colorName);
 }

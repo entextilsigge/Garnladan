@@ -6,7 +6,7 @@ import FotoSaknas from "@/components/FotoSaknas";
 import { useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { colorOfPhoto, photoForColor } from "@/lib/photo-colors";
-import { WEIGHT_LABELS, type Product } from "@/lib/products";
+import { WEIGHT_LABELS, type Product, type ProductImage } from "@/lib/products";
 import { useSettings } from "@/lib/settings";
 
 export default function ProductDetail({ product }: { product: Product }) {
@@ -23,11 +23,11 @@ export default function ProductDetail({ product }: { product: Product }) {
       product.colorways[0]
     );
   });
-  const [activeImage, setActiveImage] = useState(0);
+  // Stora bilden: ett foto ur galleriet eller den valda färgens egen bild.
+  const [image, setImage] = useState<ProductImage | undefined>(images[0] ?? selectedColor.image);
   const [quantity, setQuantity] = useState(1);
 
   const isSoldOut = selectedColor.stock <= 0;
-  const image = images[activeImage];
   const imageColor = image && colorOfPhoto(product, image);
 
   // Flerfärgat garn visas med en bit av fotot i stället för en medelfärg,
@@ -36,20 +36,27 @@ export default function ProductDetail({ product }: { product: Product }) {
     product.categories.includes("randigt") &&
     product.colorways.every((c) => photoForColor(product, c.name));
 
-  function chooseColor(name: string) {
+  function selectColor(name: string) {
     const color = product.colorways.find((c) => c.name === name);
     if (!color) return;
     setSelectedColor(color);
     setQuantity((q) => Math.min(q, Math.max(color.stock, 1)));
-    const photo = photoForColor(product, name);
-    if (photo) setActiveImage(images.indexOf(photo));
   }
 
-  function chooseImage(index: number) {
-    setActiveImage(index);
-    const name = colorOfPhoto(product, images[index]);
-    if (name) chooseColor(name);
+  function chooseColor(name: string) {
+    selectColor(name);
+    const photo = photoForColor(product, name);
+    if (photo) setImage(photo);
   }
+
+  function chooseImage(img: ProductImage) {
+    setImage(img);
+    const name = colorOfPhoto(product, img);
+    if (name) selectColor(name);
+  }
+
+  const isShown = (img: ProductImage) =>
+    img.id === image?.id || (imageColor !== undefined && colorOfPhoto(product, img) === imageColor);
 
   const specs: [string, string][] = (
     [
@@ -105,11 +112,11 @@ export default function ProductDetail({ product }: { product: Product }) {
               <li key={img.id}>
                 <button
                   type="button"
-                  onClick={() => chooseImage(i)}
+                  onClick={() => chooseImage(img)}
                   aria-label={`Visa ${colorOfPhoto(product, img) ?? `bild ${i + 1}`}`}
-                  aria-pressed={activeImage === i}
+                  aria-pressed={isShown(img)}
                   className={`relative block aspect-square w-full border-2 bg-white transition-colors duration-150 ${
-                    activeImage === i ? "border-kol" : "border-sand hover:border-mull"
+                    isShown(img) ? "border-kol" : "border-sand hover:border-mull"
                   }`}
                 >
                   <Image src={img.url} alt="" fill sizes="104px" className="object-contain" />

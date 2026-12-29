@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ColorwayImage from "@/components/admin/ColorwayImage";
 import ProductImages from "@/components/admin/ProductImages";
 import {
   ACTIVE_CATEGORIES,
@@ -13,6 +14,7 @@ import {
   type Colorway,
   type Fiber,
   type Product,
+  type ProductImage,
   type WeightClass,
 } from "@/lib/products";
 
@@ -34,7 +36,8 @@ interface FormState {
   isNew: boolean;
   popularity: number;
   imageUrl: string;
-  colorways: Colorway[];
+  /** savedName = namnet i databasen, så att bilden följer med om färgen döps om. */
+  colorways: (Colorway & { savedName?: string })[];
 }
 
 const CATEGORIES = ACTIVE_CATEGORIES;
@@ -89,7 +92,7 @@ function toForm(product: Product): FormState {
     isNew: Boolean(product.isNew),
     popularity: product.popularity,
     imageUrl: product.imageUrl ?? "",
-    colorways: product.colorways.map((c) => ({ ...c })),
+    colorways: product.colorways.map((c) => ({ ...c, savedName: c.name })),
   };
 }
 
@@ -97,10 +100,13 @@ export default function ProductForm({
   product,
   onClose,
   onSaved,
+  onColorImage,
 }: {
   product: Product | null;
   onClose: () => void;
   onSaved: (product: Product) => void;
+  /** En färgbild har sparats eller tagits bort (sker utan att formuläret sparas). */
+  onColorImage: (productId: string, colorName: string, image: ProductImage | undefined) => void;
 }) {
   const [form, setForm] = useState<FormState>(product ? toForm(product) : emptyForm());
   const [saving, setSaving] = useState(false);
@@ -434,6 +440,10 @@ export default function ProductForm({
                 + Lägg till färg
               </button>
             </div>
+            <p className="mt-1 text-xs text-mull">
+              Bilden visas i butiken när kunden klickar på färgen. Den sparas direkt när du väljer fil
+              (PNG, JPG eller WebP, max 8 MB).
+            </p>
             <div className="mt-3 space-y-3">
               {form.colorways.map((c, i) => (
                 <div
@@ -480,6 +490,17 @@ export default function ProductForm({
                   >
                     Ta bort
                   </button>
+                  <div className="col-span-full">
+                    <ColorwayImage
+                      productId={product?.id}
+                      savedName={c.savedName}
+                      image={c.image}
+                      onChange={(image) => {
+                        updateColorway(i, { image });
+                        onColorImage(product!.id, c.savedName!, image);
+                      }}
+                    />
+                  </div>
                 </div>
               ))}
             </div>

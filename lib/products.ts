@@ -59,6 +59,8 @@ export interface Colorway {
   group: ColorGroup;
   /** Lagerantal för just denna färgvariant. 0 = slut i lager. */
   stock: number;
+  /** Foto på garnet i just den här färgen. Saknas för färger utan bild. */
+  image?: ProductImage;
 }
 
 export interface Product {

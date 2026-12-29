@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import ProductForm from "@/components/admin/ProductForm";
 import { formatPrice } from "@/lib/format";
-import { ACTIVE_CATEGORIES, CATEGORY_LABELS, WEIGHT_LABELS, type Category, type Product } from "@/lib/products";
+import { ACTIVE_CATEGORIES, CATEGORY_LABELS, WEIGHT_LABELS, type Category, type Product, type ProductImage } from "@/lib/products";
 
 export default function ProductsPanel({ initialProducts }: { initialProducts: Product[] }) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -42,6 +42,16 @@ export default function ProductsPanel({ initialProducts }: { initialProducts: Pr
       return;
     }
     setProducts((prev) => prev.filter((p) => p.id !== product.id));
+  }
+
+  function handleColorImage(productId: string, colorName: string, image: ProductImage | undefined) {
+    setProducts((prev) =>
+      prev.map((p) =>
+        p.id !== productId
+          ? p
+          : { ...p, colorways: p.colorways.map((c) => (c.name === colorName ? { ...c, image } : c)) }
+      )
+    );
   }
 
   function handleSaved(saved: Product) {
@@ -202,6 +212,7 @@ export default function ProductsPanel({ initialProducts }: { initialProducts: Pr
             setEditing(null);
           }}
           onSaved={handleSaved}
+          onColorImage={handleColorImage}
         />
       )}
     </div>
