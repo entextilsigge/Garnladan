@@ -283,10 +283,30 @@ export async function saveFraktjaktShipment(
     // nedan) i samma skrivning som den lyckade sändningen sparas — låset
     // ska aldrig kunna bli kvarglömt efter en lyckad bokning.
     fraktjakt_booking_locked_at: null,
+    // Alltid med, även null: efter en ombokning får den gamla sändningens
+    // nummer inte ligga kvar.
+    tracking_number: update.trackingNumber,
   };
-  if (update.trackingNumber) patch.tracking_number = update.trackingNumber;
 
   const { error } = await getSupabaseServiceClient().from("orders").update(patch).eq("id", id);
+  throwIfSupabaseError(error);
+  return (await getOrderById(id)) ?? null;
+}
+
+/**
+ * Sparar ett spårningsnummer som hämtats i efterhand från Fraktjakt. Skriver
+ * bara om ordern fortfarande har samma sändning (inte ombokad under tiden).
+ */
+export async function saveFraktjaktTrackingNumber(
+  id: string,
+  shipmentId: number,
+  trackingNumber: string
+): Promise<Order | null> {
+  const { error } = await getSupabaseServiceClient()
+    .from("orders")
+    .update({ tracking_number: trackingNumber })
+    .eq("id", id)
+    .eq("fraktjakt_shipment_id", shipmentId);
   throwIfSupabaseError(error);
   return (await getOrderById(id)) ?? null;
 }

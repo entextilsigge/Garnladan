@@ -16,11 +16,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const HERO_SKEINS: { slug: string; colorIndex: number; className: string }[] = [
-  { slug: "faro-svensk-ull", colorIndex: 0, className: "rotate-[-6deg]" },
-  { slug: "silkesmanen-mohair", colorIndex: 3, className: "translate-y-8 rotate-[4deg]" },
-  { slug: "visby-merino", colorIndex: 0, className: "translate-y-3 rotate-[-2deg]" },
-  { slug: "havtorn-silkesmerino", colorIndex: 2, className: "translate-y-12 rotate-[7deg]" },
+const HERO_SKEINS: { colorIndex: number; className: string }[] = [
+  { colorIndex: 0, className: "rotate-[-6deg]" },
+  { colorIndex: 3, className: "translate-y-8 rotate-[4deg]" },
+  { colorIndex: 0, className: "translate-y-3 rotate-[-2deg]" },
+  { colorIndex: 2, className: "translate-y-12 rotate-[7deg]" },
 ];
 
 const CATEGORIES: Category[] = ["ull", "bomull", "blandgarn", "premium"];
@@ -32,18 +32,19 @@ const CATEGORY_TINTS: Record<Category, string> = {
   premium: "bg-cognac/[0.09]",
 };
 
-const CATEGORY_SKEINS: Record<Category, { slug: string; colorIndex: number }> = {
-  ull: { slug: "faro-svensk-ull", colorIndex: 2 },
-  bomull: { slug: "oland-bomull", colorIndex: 1 },
-  blandgarn: { slug: "vardag-sockgarn", colorIndex: 1 },
-  premium: { slug: "kashmirdrom", colorIndex: 1 },
-};
-
 export default async function HomePage() {
   const [allProducts, newProductsAll] = await Promise.all([getAllProducts(), getNewProducts()]);
   const newProducts = newProductsAll.slice(0, 4);
   const popular = [...allProducts].sort((a, b) => b.popularity - a.popularity).slice(0, 4);
-  const bySlug = new Map(allProducts.map((p) => [p.slug, p]));
+  const byPopularity = [...allProducts]
+    .sort((a, b) => b.popularity - a.popularity)
+    .filter((p) => p.colorways.length > 0);
+  const heroProducts = byPopularity.slice(0, HERO_SKEINS.length);
+  // Tomma kategorier visas inte.
+  const categories = CATEGORIES.flatMap((cat) => {
+    const product = byPopularity.find((p) => p.category === cat);
+    return product ? [{ cat, product }] : [];
+  });
 
   return (
     <>
@@ -73,17 +74,20 @@ export default async function HomePage() {
               >
                 Utforska sortimentet
               </Link>
-              <Link
-                href="/produkter?kategori=premium"
-                className="rounded-full border border-kol/20 bg-krita/60 px-8 py-4 text-sm font-semibold text-kol transition-all hover:border-tegel hover:text-tegel active:scale-95"
-              >
-                Upptäck premium
-              </Link>
+              {categories.some((c) => c.cat === "premium") && (
+                <Link
+                  href="/produkter?kategori=premium"
+                  className="rounded-full border border-kol/20 bg-krita/60 px-8 py-4 text-sm font-semibold text-kol transition-all hover:border-tegel hover:text-tegel active:scale-95"
+                >
+                  Upptäck premium
+                </Link>
+              )}
             </div>
           </div>
           <div className="relative mx-auto grid w-full max-w-lg grid-cols-4 gap-3 lg:max-w-none">
-            {HERO_SKEINS.map(({ slug, colorIndex, className }, i) => {
-              const product = bySlug.get(slug)!;
+            {heroProducts.map((product, i) => {
+              const { colorIndex, className } = HERO_SKEINS[i];
+              const { slug } = product;
               const colorway = product.colorways[colorIndex] ?? product.colorways[0];
               return (
                 <Link
@@ -123,11 +127,9 @@ export default async function HomePage() {
             Visa allt garn →
           </Link>
         </div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORIES.map((cat) => {
-            const skein = CATEGORY_SKEINS[cat];
-            const product = bySlug.get(skein.slug)!;
-            const colorway = product.colorways[skein.colorIndex] ?? product.colorways[0];
+        <div className={`mt-8 grid gap-4 sm:grid-cols-2 ${categories.length > 2 ? "lg:grid-cols-4" : ""}`}>
+          {categories.map(({ cat, product }) => {
+            const colorway = product.colorways[0];
             return (
               <Link
                 key={cat}

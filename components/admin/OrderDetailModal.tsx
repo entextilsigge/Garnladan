@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatPrice, calculateVatAmount } from "@/lib/format";
 import type { Order } from "@/lib/data/orderStore";
 import type { ShippingSettings } from "@/lib/checkout";
@@ -75,6 +75,39 @@ export default function OrderDetailModal({
     }
   }
 
+  // Spårningsnumret finns först när frakten är köpt i Fraktjakt — kolla
+  // därför varje gång en order med sändning men utan nummer öppnas.
+  const [checkingTracking, setCheckingTracking] = useState(false);
+  const [trackingError, setTrackingError] = useState<string | null>(null);
+
+  async function checkTracking() {
+    setTrackingError(null);
+    setCheckingTracking(true);
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}/fraktsedel/sparning`, { method: "POST" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setTrackingError(data?.error ?? "Kunde inte hämta spårningsnumret.");
+        return;
+      }
+      if (data.accessLink) setPendingAccessLink(data.accessLink);
+      if (data.order?.trackingNumber) onUpdated(data.order);
+    } catch {
+      setTrackingError("Kunde inte hämta spårningsnumret.");
+    } finally {
+      setCheckingTracking(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!fraktjaktConfigured || !hasShipment || order.trackingNumber) return;
+    const check = () => void checkTracking();
+    check();
+    window.addEventListener("focus", check);
+    return () => window.removeEventListener("focus", check);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order.id, order.fraktjaktShipmentId, order.trackingNumber]);
+
   function handleCreateLabel() {
     void bookLabel(false);
   }
@@ -86,7 +119,7 @@ export default function OrderDetailModal({
   function handleRebookLabel() {
     if (
       !confirm(
-        "Detta bokar en ny fraktsedel och kan innebära en extra kostnad — är du säker?"
+        "Det här bokar en ny frakt och kan kosta pengar en gång till. Är du säker?"
       )
     ) {
       return;
@@ -94,10 +127,6 @@ export default function OrderDetailModal({
     void bookLabel(true);
   }
 
-  function handlePrintBoth() {
-    window.open(`/admin/packlista/${order.id}`, "_blank");
-    window.open(`/api/admin/orders/${order.id}/fraktsedel`, "_blank");
-  }
   const alreadyRefunded = (order.refunds ?? []).reduce((sum, r) => sum + r.amount, 0);
   const remaining = Math.max(0, order.total - alreadyRefunded);
   const canRefund =
@@ -270,17 +299,6 @@ export default function OrderDetailModal({
                     {creatingLabel ? "Skapar fraktsedel…" : "Skapa fraktsedel"}
                   </button>
                 )}
-                {hasShipment && (
-                  <button
-                    type="button"
-                    onClick={handleRebookLabel}
-                    disabled={!canCreateLabel || creatingLabel}
-                    title="Bokar en helt ny fraktsedel — bara för fall som fel adress upptäckt efter första bokningen"
-                    className="rounded-full border border-tegel/40 px-6 py-2.5 text-sm font-semibold text-tegel-dark transition-colors hover:bg-tegel/10 disabled:cursor-not-allowed disabled:border-kol/15 disabled:text-mull"
-                  >
-                    {creatingLabel ? "Bokar om…" : "Boka om fraktsedel"}
-                  </button>
-                )}
                 {!canCreateLabel && (
                   <p className="text-xs font-medium text-tegel-dark">
                     {!fraktjaktConfigured
@@ -298,27 +316,49 @@ export default function OrderDetailModal({
 
               {isBooked && (
                 <div className="mt-3 rounded-xl bg-gran/10 p-4">
-                  <p className="text-sm font-medium text-gran">
-                    Fraktsedel klar — spårningsnummer {order.trackingNumber}.
-                  </p>
-                  <a
-                    href={`/api/admin/orders/${order.id}/fraktsedel`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2 inline-block text-sm font-semibold text-tegel underline underline-offset-2"
-                  >
-                    Öppna fraktsedel (PDF)
-                  </a>
+                  <p className="text-sm font-semibold text-gran">Frakten är klar. Gör så här:</p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-kol">
+                    <li>
+                      <a
+                        href={`/api/admin/orders/${order.id}/fraktsedel`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-semibold text-tegel underline underline-offset-2"
+                      >
+                        Öppna fraktsedeln
+                      </a>{" "}
+                      och skriv ut den.
+                    </li>
+                    <li>Skriv ut packsedeln (knappen nedanför).</li>
+                    <li>Skicka paketet med DHL.</li>
+                    <li>Ändra orderns status till &quot;Skickad&quot; i orderlistan.</li>
+                  </ol>
+                  <p className="mt-2 text-xs text-mull">Spårningsnummer: {order.trackingNumber}</p>
                 </div>
               )}
 
               {hasShipment && !isBooked && (
                 <div className="mt-3 rounded-xl bg-senap/10 p-4">
-                  <p className="text-sm font-medium text-kol">
-                    Sändningen kunde inte bokas automatiskt av Fraktjakt — slutför
-                    köpet direkt i Fraktjakt, hämta sedan spårningsnumret därifrån
-                    och fyll i det ovan (fältet finns i orderlistan).
+                  <p className="text-sm font-semibold text-kol">
+                    {checkingTracking ? "Kollar om frakten är klar…" : "Frakten är inte klar än."}
                   </p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-kol">
+                    <li>Vänta någon minut och tryck på Kolla igen.</li>
+                    <li>
+                      Händer inget? Tryck på Betala frakten, betala och kom sedan tillbaka hit.
+                    </li>
+                  </ol>
+                  {trackingError && (
+                    <p className="mt-2 text-sm font-medium text-tegel-dark">{trackingError}</p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void checkTracking()}
+                    disabled={checkingTracking}
+                    className="mr-4 mt-2 rounded-full border border-kol/15 px-4 py-1.5 text-sm font-medium text-kol transition-colors hover:bg-linne disabled:cursor-not-allowed disabled:text-mull"
+                  >
+                    {checkingTracking ? "Kollar…" : "Kolla igen"}
+                  </button>
                   {pendingAccessLink && (
                     <a
                       href={pendingAccessLink}
@@ -326,7 +366,7 @@ export default function OrderDetailModal({
                       rel="noreferrer"
                       className="mt-2 inline-block text-sm font-semibold text-tegel underline underline-offset-2"
                     >
-                      Öppna sändningen i Fraktjakt
+                      Betala frakten
                     </a>
                   )}
                 </div>
@@ -340,16 +380,17 @@ export default function OrderDetailModal({
                 >
                   Skriv ut packsedel
                 </Link>
-                {isBooked && (
-                  <button
-                    type="button"
-                    onClick={handlePrintBoth}
-                    className="rounded-full border border-kol/15 px-5 py-2.5 text-sm font-medium text-kol transition-colors hover:bg-linne"
-                  >
-                    Skriv ut båda
-                  </button>
-                )}
               </div>
+              {hasShipment && (
+                <button
+                  type="button"
+                  onClick={handleRebookLabel}
+                  disabled={!canCreateLabel || creatingLabel}
+                  className="mt-3 text-xs text-mull underline underline-offset-2 hover:text-tegel-dark disabled:cursor-not-allowed disabled:no-underline"
+                >
+                  {creatingLabel ? "Bokar om…" : "Fel adress? Boka om frakten"}
+                </button>
+              )}
             </>
           )}
         </div>

@@ -78,6 +78,9 @@ function escapeXml(value: string): string {
 }
 
 const xmlParser = new XMLParser({ ignoreAttributes: true });
+// Track & Trace: allt måste läsas som text — ett långt eller nollinlett
+// spårningsnummer får aldrig tolkas om till ett tal.
+const traceParser = new XMLParser({ ignoreAttributes: true, parseTagValue: false });
 
 function asArray<T>(value: T | T[] | undefined): T[] {
   if (value === undefined) return [];
@@ -125,7 +128,11 @@ async function postXml(path: string, xml: string): Promise<Record<string, any>> 
   return result;
 }
 
-async function getXml(path: string, params: Record<string, string>): Promise<Record<string, any>> {
+async function getXml(
+  path: string,
+  params: Record<string, string>,
+  parser: XMLParser = xmlParser
+): Promise<Record<string, any>> {
   const query = new URLSearchParams(params).toString();
   const res = await fetch(`${FRAKTJAKT_API_BASE}${path}?${query}`);
   const text = await res.text();
@@ -137,7 +144,7 @@ async function getXml(path: string, params: Record<string, string>): Promise<Rec
   }
   let parsed: Record<string, any>;
   try {
-    parsed = xmlParser.parse(text);
+    parsed = parser.parse(text);
   } catch {
     throw new FraktjaktError(`Kunde inte tolka Fraktjakts svar: ${text.slice(0, 300)}`);
   }
@@ -247,20 +254,20 @@ export async function createFraktjaktShipment(
 }
 
 /**
- * Kollar om en tidigare skapad sändning hunnit bokas klart (dvs. fått ett
- * riktigt spårningsnummer hos transportören) — används när
- * createFraktjaktShipment() returnerade booked=false, så admin kan
- * uppdatera ordern efter att själv ha slutfört köpet i Fraktjakt.
+ * Hämtar spårningsnumret via Track & Trace API. Shipment API-svaret
+ * innehåller inget spårningsnummer (enligt API-manualen), det finns först
+ * här och först när frakten är köpt — därför anropas den här när admin
+ * öppnar en order som har en sändning men saknar nummer.
  */
 export async function fetchFraktjaktTrackingNumber(shipmentId: number): Promise<string | null> {
   const { id, key } = getConsignor();
-  const result = await getXml("/trace/xml_trace", {
-    consignor_id: id,
-    consignor_key: key,
-    shipment_id: String(shipmentId),
-    locale: "sv",
-  });
-  return (result.tracking_number as string | undefined) ?? null;
+  const result = await getXml(
+    "/trace/xml_trace",
+    { consignor_id: id, consignor_key: key, shipment_id: String(shipmentId), locale: "sv" },
+    traceParser
+  );
+  const trackingNumber = result.tracking_number;
+  return typeof trackingNumber === "string" && trackingNumber.trim() ? trackingNumber.trim() : null;
 }
 
 /**
