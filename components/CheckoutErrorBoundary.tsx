@@ -39,19 +39,10 @@ export default class CheckoutErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="mx-auto max-w-xl rounded-3xl bg-tegel/10 px-6 py-14 text-center">
-          <p className="font-display text-2xl font-semibold text-kol">
-            Något gick fel i kassan
-          </p>
-          <p className="mx-auto mt-3 max-w-sm text-mull">
-            Det är inte du som gjort något fel — dina varor ligger fortfarande
-            kvar i varukorgen. Försök igen om en liten stund.
-          </p>
-          <button
-            type="button"
-            onClick={this.handleRetry}
-            className="mt-8 inline-block rounded-full bg-tegel px-8 py-3.5 text-sm font-semibold text-krita transition-colors hover:bg-tegel-dark"
-          >
+        <div className="border-2 border-tegel p-4 lg:p-8">
+          <p className="text-bas font-bold">Något gick fel i kassan</p>
+          <p className="mt-2 text-bas">Dina varor ligger kvar i varukorgen. Försök igen om en stund.</p>
+          <button type="button" onClick={this.handleRetry} className="knapp mt-4">
             Försök igen
           </button>
         </div>

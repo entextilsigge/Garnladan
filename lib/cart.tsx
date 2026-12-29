@@ -33,6 +33,8 @@ interface CartContextValue {
   lines: CartLine[];
   itemCount: number;
   subtotal: number;
+  /** Falskt tills den sparade varukorgen är inläst, så att den inte visas som tom under tiden. */
+  isReady: boolean;
   isDrawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
@@ -70,6 +72,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [catalog, setCatalog] = useState<Product[]>([]);
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
 
   useEffect(() => {
     setItems(readStoredCart());
@@ -80,7 +83,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     fetch("/api/products")
       .then((res) => (res.ok ? res.json() : { products: [] }))
       .then((data) => setCatalog(Array.isArray(data.products) ? data.products : []))
-      .catch(() => setCatalog([]));
+      .catch(() => setCatalog([]))
+      .finally(() => setCatalogLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -161,11 +165,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, [items, catalog]);
 
+  const isReady = hydrated && (items.length === 0 || catalogLoaded);
+
   const value = useMemo<CartContextValue>(
     () => ({
       lines,
       itemCount: lines.reduce((sum, l) => sum + l.quantity, 0),
       subtotal: lines.reduce((sum, l) => sum + l.lineTotal, 0),
+      isReady,
       isDrawerOpen,
       openDrawer,
       closeDrawer,
@@ -176,6 +183,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }),
     [
       lines,
+      isReady,
       isDrawerOpen,
       openDrawer,
       closeDrawer,

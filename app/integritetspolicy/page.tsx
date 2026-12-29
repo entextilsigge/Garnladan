@@ -10,32 +10,29 @@ export const metadata: Metadata = {
 
 export default function IntegritetspolicyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-20">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-tegel">
-        Juridiskt
-      </p>
-      <h1 className="mt-2 font-display text-4xl font-bold text-kol">
+    <div className="yta py-8 lg:py-16 [&>*]:max-w-[720px]">
+      <h1 className="rubrik">
         Integritetspolicy
       </h1>
-      <p className="mt-4 text-mull">
+      <p className="mt-4 text-bas">
         Den här sidan förklarar vilka personuppgifter {COMPANY_INFO.name},
         som drivs av {COMPANY_INFO.legalName} (org.nr {COMPANY_INFO.orgNumber},
         Vargön), samlar in när du handlar eller besöker vår sajt, varför, hur
         länge, och vilka rättigheter du har.
       </p>
 
-      <div className="mt-10 rounded-2xl bg-senap/10 px-6 py-5 text-sm text-kol">
+      <div className="mt-8 border-2 border-kol p-4 text-bas">
         <strong className="font-semibold">Observera:</strong> det här är ett
         förslag/utkast till integritetspolicy och är inte juridisk
         rådgivning. Innehållet behöver granskas av en jurist eller revisor
         innan det publiceras i skarp drift.
       </div>
 
-      <section className="mt-10 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           Vilka uppgifter samlar vi in?
         </h2>
-        <ul className="ml-5 list-disc space-y-1.5 text-mull marker:text-tegel">
+        <ul className="ml-6 list-disc space-y-1 text-bas marker:text-tegel">
           <li>Namn (förnamn, efternamn)</li>
           <li>E-postadress</li>
           <li>Leveransadress, postnummer och ort</li>
@@ -58,11 +55,11 @@ export default function IntegritetspolicyPage() {
         </ul>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           Varför samlar vi in det?
         </h2>
-        <ul className="ml-5 list-disc space-y-1.5 text-mull marker:text-tegel">
+        <ul className="ml-6 list-disc space-y-1 text-bas marker:text-tegel">
           <li>Namn, e-post och adress: för att kunna leverera din beställning och skicka orderbekräftelse.</li>
           <li>Betalningsuppgifter (via Stripe): för att kunna ta betalt för din beställning.</li>
           <li>UTM/attribution-cookie: för att förstå vilka marknadsföringskanaler som fungerar. Detta påverkar inte hur din beställning hanteras.</li>
@@ -70,11 +67,11 @@ export default function IntegritetspolicyPage() {
         </ul>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           Hur länge sparar vi uppgifterna?
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Orderuppgifter (namn, adress, e-post, köphistorik) sparas så
           länge det krävs enligt bokföringslagen — normalt sju år efter
           räkenskapsårets utgång. UTM/attribution-cookien sparas i högst
@@ -82,40 +79,40 @@ export default function IntegritetspolicyPage() {
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           Delar vi uppgifter med tredje part?
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Ja, med de leverantörer vi behöver för att driva butiken:
         </p>
-        <ul className="ml-5 list-disc space-y-1.5 text-mull marker:text-tegel">
+        <ul className="ml-6 list-disc space-y-1 text-bas marker:text-tegel">
           <li>
-            <strong className="font-semibold text-kol">Stripe</strong> —
+            <strong className="font-semibold">Stripe</strong> —
             hanterar kort- och Klarna-betalningar. Stripe tar emot de
             uppgifter som krävs för att genomföra betalningen.
           </li>
           <li>
-            <strong className="font-semibold text-kol">Resend</strong> (e-posttjänst) —
+            <strong className="font-semibold">Resend</strong> (e-posttjänst) —
             skickar orderbekräftelser å våra vägnar och tar därför emot din
             e-postadress och orderinnehåll.
           </li>
         </ul>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Vi säljer aldrig dina personuppgifter till tredje part.
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           Cookies
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Vi delar in cookies i två grupper:
         </p>
-        <ul className="ml-5 list-disc space-y-2 text-mull marker:text-tegel">
+        <ul className="ml-6 list-disc space-y-1 text-bas marker:text-tegel">
           <li>
-            <strong className="font-semibold text-kol">Nödvändiga cookies</strong> —
+            <strong className="font-semibold">Nödvändiga cookies</strong> —
             håller reda på innehållet i din varukorg och din session i
             kassan. Utan dessa fungerar inte grundläggande funktioner som
             att lägga varor i varukorgen eller genomföra ett köp. De
@@ -123,7 +120,7 @@ export default function IntegritetspolicyPage() {
             inte samtycke.
           </li>
           <li>
-            <strong className="font-semibold text-kol">
+            <strong className="font-semibold">
               Icke-nödvändiga cookies (statistik/marknadsföring/attribution)
             </strong>{" "}
             — Google Analytics (_ga-cookies för anonym besöksstatistik) samt
@@ -134,29 +131,29 @@ export default function IntegritetspolicyPage() {
             eventuella tillfälligt mellanlagrade uppgifter raderas.
           </li>
         </ul>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Du kan när som helst ändra ditt val genom att rensa
           webbläsarens lokala data för sajten, vilket visar
           cookie-bannern igen vid nästa besök.
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           Dina rättigheter
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Enligt GDPR har du rätt att:
         </p>
-        <ul className="ml-5 list-disc space-y-1.5 text-mull marker:text-tegel">
+        <ul className="ml-6 list-disc space-y-1 text-bas marker:text-tegel">
           <li>Få ett utdrag av vilka uppgifter vi har om dig (registerutdrag)</li>
           <li>Få felaktiga uppgifter rättade</li>
           <li>Begära radering av dina uppgifter, i den mån vi inte är skyldiga att spara dem (t.ex. enligt bokföringslagen)</li>
           <li>Invända mot behandling som bygger på ditt samtycke, t.ex. attribution-cookien</li>
         </ul>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Kontakta oss på{" "}
-          <a href={`mailto:${COMPANY_INFO.email}`} className="text-tegel underline underline-offset-2">
+          <a href={`mailto:${COMPANY_INFO.email}`} className="lank">
             {COMPANY_INFO.email}
           </a>{" "}
           för att utöva någon av dessa rättigheter. Du har även rätt att
@@ -165,11 +162,11 @@ export default function IntegritetspolicyPage() {
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           Personuppgiftsansvarig
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           {COMPANY_INFO.name} drivs av {COMPANY_INFO.legalName}, Vargön ·{" "}
           {COMPANY_INFO.email} · {COMPANY_INFO.phone} · Org.nr{" "}
           {COMPANY_INFO.orgNumber} är personuppgiftsansvarig för
@@ -177,13 +174,13 @@ export default function IntegritetspolicyPage() {
         </p>
       </section>
 
-      <p className="mt-10 text-sm text-mull">
+      <p className="mt-8 text-bas">
         Läs även våra{" "}
-        <Link href="/villkor" className="text-tegel underline underline-offset-2">
+        <Link href="/villkor" className="lank">
           allmänna villkor
         </Link>{" "}
         och information om{" "}
-        <Link href="/villkor/angerratt" className="text-tegel underline underline-offset-2">
+        <Link href="/villkor/angerratt" className="lank">
           ångerrätt
         </Link>
         .

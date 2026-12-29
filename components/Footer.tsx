@@ -1,27 +1,29 @@
-import { ACTIVE_CATEGORIES, CATEGORY_LABELS } from "@/lib/products";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import { COMPANY_INFO } from "@/lib/company-info";
+import { ACTIVE_CATEGORIES, CATEGORY_LABELS } from "@/lib/products";
+
+const KUNDSERVICE = [
+  { href: "/villkor", label: "Köpvillkor och frakt" },
+  { href: "/villkor/angerratt", label: "Ångerrätt och retur" },
+  { href: "/integritetspolicy", label: "Integritetspolicy" },
+  { href: "/#om-oss", label: "Om oss" },
+];
 
 export default function Footer() {
   return (
-    <footer className="knit-texture bg-gran-dark text-krita/80">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-        <div className="max-w-xs">
-          <p className="font-display text-2xl font-bold text-krita">Garnladan</p>
-          <p className="mt-3 text-sm leading-relaxed">
-            Garnladan har sina rötter i Tygladan i Vänersborg. Vi tror på
-            material som håller, färger som glöder och stickning som får ta
-            tid.
-          </p>
+    <footer className="lada border-t-2 border-white">
+      <div className="yta grid grid-cols-2 gap-x-4 gap-y-8 py-8 text-liten lg:grid-cols-4 lg:gap-x-8 lg:py-16">
+        <div className="col-span-2 lg:col-span-1">
+          <Logo />
+          <p className="mt-2">Från familjen bakom Tygladan, sedan 2000</p>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-senap">
-            Sortiment
-          </p>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <h2 className="text-bas font-semibold">Garn</h2>
+          <ul className="mt-2">
             {ACTIVE_CATEGORIES.map((c) => (
               <li key={c}>
-                <Link href={`/produkter?kategori=${c}`} className="transition-colors hover:text-krita">
+                <Link href={`/produkter?kategori=${c}`} className="inline-block py-1 underline-offset-4 hover:underline">
                   {CATEGORY_LABELS[c]}
                 </Link>
               </li>
@@ -29,36 +31,38 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-senap">
-            Kundservice
-          </p>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            <li><Link href="/varukorg" className="transition-colors hover:text-krita">Varukorg</Link></li>
-            <li><Link href="/villkor" className="transition-colors hover:text-krita">Frakt & leverans</Link></li>
-            <li><Link href="/villkor/angerratt" className="transition-colors hover:text-krita">Byten & returer</Link></li>
-            <li><span className="cursor-default">Stickhjälp — fråga oss!</span></li>
+          <h2 className="text-bas font-semibold">Kundservice</h2>
+          <ul className="mt-2">
+            {KUNDSERVICE.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="inline-block py-1 underline-offset-4 hover:underline">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-senap">
-            Hitta till ladan
+        <address className="col-span-2 not-italic lg:col-span-1">
+          <h2 className="text-bas font-semibold">Kontakt</h2>
+          <p className="mt-2">
+            <a href={`mailto:${COMPANY_INFO.email}`} className="inline-block py-1 underline-offset-4 hover:underline">
+              {COMPANY_INFO.email}
+            </a>
+            <br />
+            <a
+              href={`tel:${COMPANY_INFO.phone.replace(/[^0-9]/g, "")}`}
+              className="inline-block py-1 underline-offset-4 hover:underline"
+            >
+              {COMPANY_INFO.phone}
+            </a>
           </p>
-          <address className="mt-4 space-y-2.5 text-sm not-italic leading-relaxed">
-            <p>{COMPANY_INFO.name}<br />Vargön</p>
-            <p>{COMPANY_INFO.email}<br />{COMPANY_INFO.phone}</p>
-          </address>
-        </div>
+        </address>
       </div>
-      <div className="border-t border-krita/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-krita/50 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>© {new Date().getFullYear()} {COMPANY_INFO.legalName}. Alla rättigheter förbehållna.</p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
-            <li><Link href="/villkor" className="transition-colors hover:text-krita">Allmänna villkor</Link></li>
-            <li><Link href="/villkor/angerratt" className="transition-colors hover:text-krita">Ångerrätt</Link></li>
-            <li><Link href="/integritetspolicy" className="transition-colors hover:text-krita">Integritetspolicy</Link></li>
-          </ul>
-          <p>Org.nr {COMPANY_INFO.orgNumber} · Priser inkl. moms</p>
-        </div>
+      <div className="border-t border-white/30">
+        <p className="yta py-4 text-liten">
+          © {new Date().getFullYear()} {COMPANY_INFO.legalName}, org.nr {COMPANY_INFO.orgNumber}. Alla priser
+          är inklusive moms.
+        </p>
       </div>
     </footer>
   );

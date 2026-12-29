@@ -10,38 +10,35 @@ export const metadata: Metadata = {
 
 export default function VillkorPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-20">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-tegel">
-        Juridiskt
-      </p>
-      <h1 className="mt-2 font-display text-4xl font-bold text-kol">
+    <div className="yta py-8 lg:py-16 [&>*]:max-w-[720px]">
+      <h1 className="rubrik">
         Allmänna villkor
       </h1>
-      <p className="mt-4 text-mull">
+      <p className="mt-4 text-bas">
         Dessa villkor gäller när du handlar hos {COMPANY_INFO.name}, som drivs
         av {COMPANY_INFO.legalName} (org.nr {COMPANY_INFO.orgNumber}), Vargön.
         Genom att slutföra ett köp godkänner du villkoren nedan.
       </p>
 
-      <div className="mt-10 rounded-2xl bg-senap/10 px-6 py-5 text-sm text-kol">
+      <div className="mt-8 border-2 border-kol p-4 text-bas">
         <strong className="font-semibold">Observera:</strong> det här är ett
         utkast till villkor och är inte juridisk rådgivning. Innehållet
         behöver granskas av en jurist eller revisor innan sidan publiceras
         i skarp drift.
       </div>
 
-      <section className="mt-10 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">1. Priser och moms</h2>
-        <p className="text-mull leading-relaxed">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">1. Priser och moms</h2>
+        <p className="text-bas">
           Alla priser i butiken anges i svenska kronor (SEK) och inkluderar
           svensk moms (25%). Momsbeloppet specificeras separat i
           orderbekräftelsen och kvittot.
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">2. Betalning</h2>
-        <p className="text-mull leading-relaxed">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">2. Betalning</h2>
+        <p className="text-bas">
           Betalning sker i kassan via kort eller Klarna, genom vår
           betalleverantör Stripe. Beloppet dras (eller Klarna-fakturan
           skapas) i samband med att beställningen läggs. Vi lagrar aldrig
@@ -49,20 +46,20 @@ export default function VillkorPage() {
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">3. Leverans</h2>
-        <p className="text-mull leading-relaxed">
-          Vi packar din beställning inom 24 timmar. Beräknad leveranstid
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">3. Leverans</h2>
+        <p className="text-bas">
+          Vi packar normalt din beställning inom 24 timmar. Beräknad leveranstid
           beror på valt leveranssätt:
         </p>
-        <ul className="ml-5 list-disc space-y-1.5 text-mull marker:text-tegel">
-          <li>DHL — ombud: 1–3 vardagar efter att paketet lämnat oss.</li>
-          <li>Hämta i Vargön: klart för avhämtning inom 2 timmar.</li>
+        <ul className="ml-6 list-disc space-y-1 text-bas marker:text-tegel">
+          <li>DHL-ombud: 1–3 vardagar efter att paketet lämnat oss.</li>
+          <li>Hämta i Vargön: du hämtar själv när beställningen är packad.</li>
         </ul>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Om leveransen blir väsentligt försenad utan att vi meddelat dig i
           förväg har du rätt att kontakta oss på{" "}
-          <a href={`mailto:${COMPANY_INFO.email}`} className="text-tegel underline underline-offset-2">
+          <a href={`mailto:${COMPANY_INFO.email}`} className="lank">
             {COMPANY_INFO.email}
           </a>{" "}
           och, om förseningen är väsentlig, häva köpet enligt
@@ -70,15 +67,15 @@ export default function VillkorPage() {
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           4. Reklamationsrätt
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Enligt konsumentköplagen har du som konsument tre års
           reklamationsrätt på varor som är felaktiga vid leverans
           (ursprungliga fel). Kontakta oss på{" "}
-          <a href={`mailto:${COMPANY_INFO.email}`} className="text-tegel underline underline-offset-2">
+          <a href={`mailto:${COMPANY_INFO.email}`} className="lank">
             {COMPANY_INFO.email}
           </a>{" "}
           med ordernummer och en beskrivning av felet. Vid en godkänd
@@ -87,54 +84,54 @@ export default function VillkorPage() {
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           5. Ångerrätt
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Som konsument har du enligt distansavtalslagen 14 dagars
           ångerrätt från det att du (eller ett ombud du utsett) tagit emot
           varan. Fullständig information om hur du anmäler ånger, vem som
           står för returfrakten och hur återbetalning går till finns på vår{" "}
-          <Link href="/villkor/angerratt" className="text-tegel underline underline-offset-2">
+          <Link href="/villkor/angerratt" className="lank">
             sida om ångerrätt
           </Link>
           , inklusive en ifyllbar ångerblankett.
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           6. Ägarförbehåll
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Varan förblir {COMPANY_INFO.legalName}:s egendom fram till dess att
           den fullständigt betalats (t.ex. vid delbetalning via Klarna).
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           7. Personuppgifter
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Vi behandlar dina personuppgifter för att kunna hantera din
           beställning. Läs mer om vilka uppgifter vi samlar in, varför och
           hur länge i vår{" "}
-          <Link href="/integritetspolicy" className="text-tegel underline underline-offset-2">
+          <Link href="/integritetspolicy" className="lank">
             integritetspolicy
           </Link>
           .
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           8. Om vi inte kan komma överens
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Kontakta oss alltid först på{" "}
-          <a href={`mailto:${COMPANY_INFO.email}`} className="text-tegel underline underline-offset-2">
+          <a href={`mailto:${COMPANY_INFO.email}`} className="lank">
             {COMPANY_INFO.email}
           </a>{" "}
           — de flesta ärenden löser vi direkt. Går det inte att lösa
@@ -144,7 +141,7 @@ export default function VillkorPage() {
             href="https://www.arn.se"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-tegel underline underline-offset-2"
+            className="lank"
           >
             arn.se
           </a>
@@ -153,7 +150,7 @@ export default function VillkorPage() {
             href="https://ec.europa.eu/consumers/odr"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-tegel underline underline-offset-2"
+            className="lank"
           >
             ec.europa.eu/consumers/odr
           </a>
@@ -161,21 +158,21 @@ export default function VillkorPage() {
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           9. Ändringar
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           Vi kan uppdatera dessa villkor. Den version som gällde när du
           lade din beställning är den som tillämpas på det köpet.
         </p>
       </section>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl font-bold text-kol">
+      <section className="mt-8 space-y-2">
+        <h2 className="text-bas font-bold">
           10. Kontakt
         </h2>
-        <p className="text-mull leading-relaxed">
+        <p className="text-bas">
           {COMPANY_INFO.name} drivs av {COMPANY_INFO.legalName}, Vargön ·{" "}
           {COMPANY_INFO.email} · {COMPANY_INFO.phone} · Org.nr{" "}
           {COMPANY_INFO.orgNumber}

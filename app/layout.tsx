@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Karla } from "next/font/google";
+import { Barlow_Condensed, Source_Sans_3 } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
@@ -11,23 +11,29 @@ import { SettingsProvider } from "@/lib/settings";
 import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
-// Fraunces: en varm, "mjukt gammaldags" display-serif med hög karaktär —
-// samma känsla som Canela/GT Sectra men fritt tillgänglig via Google Fonts.
-// Karla: humanist sans med rund, vänlig ton som brödtext.
-const fraunces = Fraunces({
+// Barlow Condensed: kraftigt och rakt, som en butiksskylt.
+// Source Sans 3: lättläst brödtext.
+const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  weight: ["600", "700"],
+  variable: "--font-barlow-condensed",
   display: "swap",
 });
 
-const karla = Karla({
+const sourceSans = Source_Sans_3({
   subsets: ["latin"],
-  variable: "--font-karla",
+  variable: "--font-source-sans",
   display: "swap",
 });
 
 const DEFAULT_DESCRIPTION =
-  "Garn och stickmaterial online, med rötterna i Tygladan i Vänersborg. Randigt, bomull, ullblandningar och babygarn i många färger. Fri frakt över 499 kr.";
+  "Garn på nätet från familjen bakom Tygladan. Randigt, bomull, ullblandning, akryl och babygarn i många färger. Fri frakt över 499 kr.";
+
+// Alla sidor måste renderas per besök: säkerhetspolicyn i middleware.ts kräver
+// en ny nonce varje gång. En förbyggd sida saknar den, och då blockerar
+// webbläsaren all JavaScript på sidan (kassan, varukorgen och bekräftelsen
+// slutade svara när de laddades direkt).
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   // Gör att relativa URL:er i openGraph/twitter-bilder och alternates.canonical
@@ -61,7 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="sv"
-      className={`${fraunces.variable} ${karla.variable}`}
+      className={`${barlowCondensed.variable} ${sourceSans.variable}`}
       data-scroll-behavior="smooth"
     >
       <body>

@@ -41,22 +41,21 @@ export default function AngerFormular() {
     );
   }
 
-  const inputClass =
-    "w-full rounded-xl border border-kol/15 bg-white px-4 py-2.5 text-sm text-kol placeholder:text-mull/50 focus:border-tegel focus:outline-none focus:ring-2 focus:ring-tegel/25 print:border-kol/40 print:bg-transparent";
+  const inputClass = "falt print:border";
 
   return (
     <div
       data-print-form
-      className="mt-6 rounded-3xl bg-white/70 p-6 shadow-mjuk ring-1 ring-kol/5 sm:p-8 print:rounded-none print:bg-transparent print:p-0 print:shadow-none print:ring-0"
+      className="mt-4 border-2 border-kol p-4 lg:p-8 print:border-0 print:p-0"
     >
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mull">
+      <p className="text-bas font-bold">
         Ångerblankett
       </p>
-      <p className="mt-2 text-sm leading-relaxed text-mull">
+      <p className="mt-2 text-bas">
         Fyll i och skicka detta formulär endast om du vill frånträda avtalet.
       </p>
 
-      <div className="mt-5 space-y-4 text-sm text-kol">
+      <div className="mt-4 space-y-4 text-bas">
         <p>
           <strong>Till:</strong> {formatReturAddress()}, {COMPANY_INFO.email}
         </p>
@@ -66,7 +65,7 @@ export default function AngerFormular() {
         </p>
 
         <div>
-          <label htmlFor="orderId" className="mb-1.5 block font-medium">
+          <label htmlFor="orderId" className="mb-1 block text-liten font-semibold">
             Ordernummer
           </label>
           <input
@@ -78,9 +77,9 @@ export default function AngerFormular() {
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <div>
-            <label htmlFor="orderedDate" className="mb-1.5 block font-medium">
+            <label htmlFor="orderedDate" className="mb-1 block text-liten font-semibold">
               Beställdes den
             </label>
             <input
@@ -92,7 +91,7 @@ export default function AngerFormular() {
             />
           </div>
           <div>
-            <label htmlFor="receivedDate" className="mb-1.5 block font-medium">
+            <label htmlFor="receivedDate" className="mb-1 block text-liten font-semibold">
               Mottogs den
             </label>
             <input
@@ -106,7 +105,7 @@ export default function AngerFormular() {
         </div>
 
         <div>
-          <label htmlFor="name" className="mb-1.5 block font-medium">
+          <label htmlFor="name" className="mb-1 block text-liten font-semibold">
             Konsumentens namn
           </label>
           <input
@@ -118,7 +117,7 @@ export default function AngerFormular() {
         </div>
 
         <div>
-          <label htmlFor="address" className="mb-1.5 block font-medium">
+          <label htmlFor="address" className="mb-1 block text-liten font-semibold">
             Konsumentens adress
           </label>
           <input
@@ -130,7 +129,7 @@ export default function AngerFormular() {
         </div>
 
         <div>
-          <label htmlFor="email" className="mb-1.5 block font-medium">
+          <label htmlFor="email" className="mb-1 block text-liten font-semibold">
             Konsumentens e-post
           </label>
           <input
@@ -142,9 +141,9 @@ export default function AngerFormular() {
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <div>
-            <label htmlFor="date" className="mb-1.5 block font-medium">
+            <label htmlFor="date" className="mb-1 block text-liten font-semibold">
               Datum
             </label>
             <input
@@ -156,17 +155,17 @@ export default function AngerFormular() {
             />
           </div>
           <div className="flex flex-col justify-end">
-            <p className="mb-1.5 font-medium">Underskrift</p>
-            <div className="h-[42px] rounded-xl border border-dashed border-kol/25" />
+            <p className="mb-1 text-liten font-semibold">Underskrift</p>
+            <div className="h-12 border-b-2 border-kol" />
           </div>
         </div>
       </div>
 
-      <div data-print-hide className="mt-6 flex flex-col gap-3 sm:flex-row">
+      <div data-print-hide className="mt-6 flex flex-col items-center gap-4 lg:flex-row">
         <button
           type="button"
           onClick={() => window.print()}
-          className="rounded-full bg-tegel px-6 py-3 text-sm font-semibold text-krita transition-colors hover:bg-tegel-dark"
+          className="knapp w-full lg:w-auto"
         >
           Skriv ut / spara som PDF
         </button>
@@ -174,7 +173,7 @@ export default function AngerFormular() {
           href={`mailto:${COMPANY_INFO.email}?subject=${encodeURIComponent(
             `Ångerrätt — order ${fields.orderId || ""}`
           )}&body=${mailtoBody()}`}
-          className="rounded-full border border-kol/15 px-6 py-3 text-center text-sm font-medium text-kol transition-colors hover:bg-linne"
+          className="lank py-2 text-bas"
         >
           Skicka ifylld blankett via e-post
         </a>

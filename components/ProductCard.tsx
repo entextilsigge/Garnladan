@@ -1,8 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import YarnImage from "@/components/YarnImage";
+import FotoSaknas from "@/components/FotoSaknas";
 import { formatPrice } from "@/lib/format";
-import { CATEGORY_LABELS, type Product } from "@/lib/products";
+import type { Colorway, Product } from "@/lib/products";
+
+/** Fem prover jämnt fördelade över garnets alla färger. */
+function pickSwatches(colorways: Colorway[], count = 5): Colorway[] {
+  if (colorways.length <= count) return colorways;
+  return Array.from(
+    { length: count },
+    (_, i) => colorways[Math.round((i * (colorways.length - 1)) / (count - 1))]
+  );
+}
 
 export default function ProductCard({
   product,
@@ -11,83 +20,58 @@ export default function ProductCard({
   product: Product;
   priority?: boolean;
 }) {
-  const allSoldOut = product.colorways.every((c) => c.stock <= 0);
-  // Uppladdad Blob-bild optimeras via next/image (vitlistad host i
-  // next.config.mjs). Den äldre fritext-URL-overriden kan peka på vilken
-  // host som helst, så den körs som vanlig <img> istället.
+  const inStock = product.colorways.filter((c) => c.stock > 0);
   const uploadedImageUrl = product.images?.[0]?.url;
 
   return (
-    <Link
-      href={`/produkt/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-white/70 shadow-mjuk ring-1 ring-kol/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lyft"
-    >
-      <div className="relative aspect-square overflow-hidden">
+    <Link href={`/produkt/${product.slug}`} className="group row-span-5 grid grid-rows-subgrid content-start">
+      <div className="relative aspect-square overflow-hidden border border-sand bg-white transition-colors duration-150 group-hover:border-kol">
         {uploadedImageUrl ? (
           <Image
             src={uploadedImageUrl}
-            alt={product.name}
+            alt=""
             fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+            sizes="(min-width: 1024px) 292px, 50vw"
             priority={priority}
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]"
+            className="object-contain"
           />
         ) : product.imageUrl ? (
+          // Äldre fritext-URL kan peka på vilken host som helst, därför <img>.
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={product.imageUrl}
-            alt={product.name}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]"
-          />
+          <img src={product.imageUrl} alt="" className="h-full w-full object-contain" />
         ) : (
-          <YarnImage
-            colorway={product.colorways[0]}
-            seed={product.slug}
-            className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.045]"
-          />
-        )}
-        {allSoldOut && (
-          <span className="absolute bottom-4 left-4 rounded-full bg-kol/85 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-krita">
-            Slut i lager
-          </span>
-        )}
-        {product.isNew && (
-          <span className="absolute left-4 top-4 rounded-full bg-gran px-3 py-1 text-xs font-semibold uppercase tracking-widest text-krita">
-            Nyhet
-          </span>
+          <FotoSaknas />
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-5">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-mull/70">
-          {product.categories[0] && CATEGORY_LABELS[product.categories[0]]}
-        </p>
-        <h3 className="font-display text-xl font-semibold leading-snug text-kol transition-colors group-hover:text-tegel">
-          {product.name}
-        </h3>
-        <p className="line-clamp-1 text-sm text-mull">{product.tagline}</p>
-        <div className="mt-auto flex items-end justify-between pt-3">
-          <p className="font-display text-lg font-semibold text-kol">
-            {formatPrice(product.price)}
-            <span className="ml-1 text-xs font-normal text-mull">
-              / {product.grams} g
-            </span>
-          </p>
-          <div className="flex -space-x-1.5">
-            {product.colorways.slice(0, 4).map((c) => (
-              <span
-                key={c.name}
-                title={c.name}
-                className={`h-4 w-4 rounded-full ring-2 ring-krita ${c.stock <= 0 ? "opacity-30" : ""}`}
-                style={{ backgroundColor: c.hex }}
-              />
-            ))}
-            {product.colorways.length > 4 && (
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-linne text-[9px] font-bold text-mull ring-2 ring-krita">
-                +{product.colorways.length - 4}
+      <h3 className="mt-2 text-bas font-semibold decoration-1 underline-offset-4 group-hover:underline">
+        {product.name}
+      </h3>
+      <p className="text-bas font-bold tabular-nums text-tegel">{formatPrice(product.price)}</p>
+      <p className="mt-2 text-liten text-mull">
+        {product.grams} g, {product.meterage} m
+        <br />
+        Stickor {product.needleSize}
+        <br />
+        {product.composition.replace(/ %/g, "\u00a0%")}
+      </p>
+      <div className="flex flex-wrap items-center gap-x-2 pt-2 text-liten text-mull">
+        {inStock.length === 0 ? (
+          <span className="font-semibold text-kol">Slut i lager</span>
+        ) : (
+          <>
+            {/* Flerfärgat garn går inte att visa som en enda färg, där räcker fotot. */}
+            {!product.categories.includes("randigt") && (
+              <span className="flex" aria-hidden>
+                {pickSwatches(inStock).map((c) => (
+                  <span key={c.name} className="h-4 w-4" style={{ backgroundColor: c.hex }} />
+                ))}
               </span>
             )}
-          </div>
-        </div>
+            <span className="whitespace-nowrap">
+              {inStock.length} {inStock.length === 1 ? "färg" : "färger"}
+            </span>
+          </>
+        )}
       </div>
     </Link>
   );

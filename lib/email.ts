@@ -67,26 +67,26 @@ function buildOrderEmailHtml(order: Order): string {
   const vatAmount = calculateVatAmount(order.total);
 
   return `
-    <div style="font-family:sans-serif;color:#241C14">
+    <div style="font-family:sans-serif;color:#232120">
       <h1 style="font-size:20px">Tack ${escapeHtml(order.customer.firstName)}, din beställning är mottagen!</h1>
-      <p>Ordernummer <strong>${order.id}</strong> · Orderdatum ${formatOrderDate(order.createdAt)}. Vi packar din beställning inom 24 timmar.</p>
+      <p>Ordernummer <strong>${order.id}</strong> · Orderdatum ${formatOrderDate(order.createdAt)}. Vi packar normalt din beställning inom 24 timmar.</p>
       <table style="border-collapse:collapse;margin-top:16px">${rows}</table>
       <table style="border-collapse:collapse;margin-top:16px;width:100%;max-width:320px">
-        <tr><td style="padding:2px 12px 2px 0;color:#5E4C3A">Delsumma</td><td style="padding:2px 0;text-align:right">${formatPrice(order.subtotal)}</td></tr>
-        <tr><td style="padding:2px 12px 2px 0;color:#5E4C3A">Frakt (${order.shippingLabel})</td><td style="padding:2px 0;text-align:right">${formatPrice(order.shippingCost)}</td></tr>
-        <tr><td style="padding:2px 12px 2px 0;color:#5E4C3A">Varav moms (25%)</td><td style="padding:2px 0;text-align:right">${formatPrice(vatAmount)}</td></tr>
+        <tr><td style="padding:2px 12px 2px 0;color:#5B5856">Delsumma</td><td style="padding:2px 0;text-align:right">${formatPrice(order.subtotal)}</td></tr>
+        <tr><td style="padding:2px 12px 2px 0;color:#5B5856">Frakt (${order.shippingLabel})</td><td style="padding:2px 0;text-align:right">${formatPrice(order.shippingCost)}</td></tr>
+        <tr><td style="padding:2px 12px 2px 0;color:#5B5856">Varav moms (25%)</td><td style="padding:2px 0;text-align:right">${formatPrice(vatAmount)}</td></tr>
         <tr><td style="padding:8px 12px 0 0;font-weight:bold">Totalt (inkl. moms)</td><td style="padding:8px 0 0;text-align:right;font-weight:bold">${formatPrice(order.total)}</td></tr>
       </table>
       <p style="margin-top:20px;font-size:13px">
         Ångrat dig? Du har 14 dagars ångerrätt —
-        <a href="${SITE_URL}/villkor/angerratt" style="color:#A64B33">läs mer och hämta ångerblanketten</a>.
+        <a href="${SITE_URL}/villkor/angerratt" style="color:#7C2A22">läs mer och hämta ångerblanketten</a>.
       </p>
-      <div style="margin-top:24px;border-top:1px solid rgba(36,28,20,0.12);padding-top:14px;font-size:12px;color:#5E4C3A">
+      <div style="margin-top:24px;border-top:1px solid rgba(36,28,20,0.12);padding-top:14px;font-size:12px;color:#5B5856">
         <p style="margin:0">${escapeHtml(COMPANY_INFO.legalName)} · Org.nr ${COMPANY_INFO.orgNumber}</p>
         <p style="margin:4px 0 0">${escapeHtml(COMPANY_INFO.returAddress.street)}, ${COMPANY_INFO.returAddress.postalCode} ${escapeHtml(COMPANY_INFO.returAddress.city)}</p>
         <p style="margin:4px 0 0">${COMPANY_INFO.email} · ${COMPANY_INFO.phone}</p>
       </div>
-      <p style="margin-top:16px;color:#5E4C3A;font-size:13px">Detta är ett automatiskt mejl från Garnladan.</p>
+      <p style="margin-top:16px;color:#5B5856;font-size:13px">Detta är ett automatiskt mejl från Garnladan.</p>
     </div>
   `;
 }
@@ -103,18 +103,18 @@ function buildShippingEmailHtml(order: Order, trackingNumber: string): string {
   const trackingUrl = buildTrackingUrl(trackingNumber);
 
   return `
-    <div style="font-family:sans-serif;color:#241C14">
+    <div style="font-family:sans-serif;color:#232120">
       <h1 style="font-size:20px">Din beställning ${order.id} är på väg!</h1>
       <p>Hej ${escapeHtml(order.customer.firstName)}, din beställning har lämnat ladan och är skickad med DHL.</p>
       <p style="margin-top:16px">
         Spårningsnummer: <strong>${escapeHtml(trackingNumber)}</strong><br />
-        <a href="${trackingUrl}" style="color:#A64B33">Följ paketet hos DHL</a>
+        <a href="${trackingUrl}" style="color:#7C2A22">Följ paketet hos DHL</a>
       </p>
       <p style="margin-top:20px;font-size:13px">
         Ångrat dig? Du har 14 dagars ångerrätt —
-        <a href="${SITE_URL}/villkor/angerratt" style="color:#A64B33">läs mer och hämta ångerblanketten</a>.
+        <a href="${SITE_URL}/villkor/angerratt" style="color:#7C2A22">läs mer och hämta ångerblanketten</a>.
       </p>
-      <p style="margin-top:24px;color:#5E4C3A;font-size:13px">Detta är ett automatiskt mejl från Garnladan.</p>
+      <p style="margin-top:24px;color:#5B5856;font-size:13px">Detta är ett automatiskt mejl från Garnladan.</p>
     </div>
   `;
 }
@@ -138,7 +138,7 @@ export async function sendShippingNotificationEmail(
 function buildRefundEmailHtml(order: Order, amount: number): string {
   const isFullRefund = order.paymentStatus === "refunded";
   return `
-    <div style="font-family:sans-serif;color:#241C14">
+    <div style="font-family:sans-serif;color:#232120">
       <h1 style="font-size:20px">Din återbetalning är genomförd</h1>
       <p>Hej ${escapeHtml(order.customer.firstName)}, vi har återbetalat ${formatPrice(amount)} för beställning <strong>${order.id}</strong>.</p>
       <p style="margin-top:12px">
@@ -147,7 +147,7 @@ function buildRefundEmailHtml(order: Order, amount: number): string {
           : "Detta är en delåterbetalning av ordern."}
         Pengarna sätts in via samma betalmetod som användes vid köpet, vanligtvis inom några bankdagar.
       </p>
-      <p style="margin-top:24px;color:#5E4C3A;font-size:13px">Detta är ett automatiskt mejl från Garnladan.</p>
+      <p style="margin-top:24px;color:#5B5856;font-size:13px">Detta är ett automatiskt mejl från Garnladan.</p>
     </div>
   `;
 }

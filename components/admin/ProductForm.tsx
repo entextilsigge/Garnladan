@@ -281,7 +281,7 @@ export default function ProductForm({
               <input
                 value={form.composition}
                 onChange={(e) => update("composition", e.target.value)}
-                placeholder="t.ex. 100 % svensk ull"
+                placeholder="t.ex. 100 % akryl"
                 className={inputClass}
               />
             </div>

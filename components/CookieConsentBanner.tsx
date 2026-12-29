@@ -23,93 +23,61 @@ export default function CookieConsentBanner() {
   return (
     <div
       role="dialog"
-      aria-label="Cookie-inställningar"
+      aria-label="Kakor"
       aria-modal="false"
       data-print-hide
-      className="fixed inset-x-0 bottom-0 z-[60] animate-fade-up px-4 pb-4 sm:px-6"
+      className="fixed inset-x-0 bottom-0 z-[60] border-t-2 border-kol bg-white"
     >
-      <div className="mx-auto max-w-3xl rounded-3xl bg-kol p-6 text-krita shadow-lyft ring-1 ring-krita/10 sm:p-7">
-        <p className="text-sm leading-relaxed text-krita/85">
-          Vi använder cookies. Nödvändiga cookies (t.ex. varukorg och
-          kassans sessionshantering) sätts alltid eftersom sajten inte
-          fungerar utan dem. Icke-nödvändiga cookies (statistik via Google
-          Analytics samt marknadsförings- och attributionsstatistik) sätts bara om du godkänner det. Läs mer i{" "}
-          <Link href="/integritetspolicy" className="underline underline-offset-2 hover:text-senap">
-            vår integritetspolicy
-          </Link>
-          .
-        </p>
-
-        {customizing && (
-          <div className="mt-4 space-y-3 rounded-2xl bg-krita/[0.06] p-4">
-            <label className="flex items-start gap-3 text-sm">
-              <input
-                type="checkbox"
-                checked
-                disabled
-                className="mt-0.5 h-4 w-4 accent-senap"
-              />
-              <span>
-                <span className="block font-semibold">Nödvändiga cookies</span>
-                <span className="block text-xs text-krita/60">
-                  Varukorg och kassa. Kan inte stängas av.
-                </span>
-              </span>
-            </label>
-            <label className="flex items-start gap-3 text-sm">
-              <input
-                type="checkbox"
-                checked={marketingChecked}
-                onChange={(e) => setMarketingChecked(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-senap"
-              />
-              <span>
-                <span className="block font-semibold">
-                  Statistik, marknadsföring &amp; attribution
-                </span>
-                <span className="block text-xs text-krita/60">
-                  Google Analytics (anonym besöksstatistik) samt en
-                  UTM-cookie som kommer ihåg vilken kampanj/källa du kom
-                  ifrån, så vi kan se vad som fungerar.
-                </span>
-              </span>
-            </label>
-          </div>
-        )}
-
-        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-          {!customizing ? (
-            <>
-              <button
-                type="button"
-                onClick={() => decide(true)}
-                className="rounded-full bg-senap px-6 py-3 text-sm font-semibold text-kol transition-colors hover:bg-senap-dark sm:order-3"
-              >
-                Acceptera alla
-              </button>
-              <button
-                type="button"
-                onClick={() => decide(false)}
-                className="rounded-full border border-krita/25 px-6 py-3 text-sm font-medium text-krita transition-colors hover:bg-krita/10 sm:order-2"
-              >
-                Endast nödvändiga
-              </button>
-              <button
-                type="button"
-                onClick={() => setCustomizing(true)}
-                className="rounded-full px-6 py-3 text-sm font-medium text-krita/70 underline underline-offset-2 hover:text-krita sm:order-1"
-              >
-                Anpassa
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => decide(marketingChecked)}
-              className="rounded-full bg-senap px-6 py-3 text-sm font-semibold text-kol transition-colors hover:bg-senap-dark"
-            >
+      <div className="yta py-4 lg:flex lg:items-center lg:justify-between lg:gap-8">
+        <div className="max-w-[720px] text-liten">
+          <p>
+            Vi använder kakor som krävs för varukorg och kassa. Säger du ja använder vi också kakor för
+            statistik (Google Analytics) och marknadsföring.{" "}
+            <Link href="/integritetspolicy" className="lank">
+              Läs mer
+            </Link>
+            {!customizing && (
+              <>
+                {" eller "}
+                <button type="button" onClick={() => setCustomizing(true)} className="lank">
+                  välj själv
+                </button>
+              </>
+            )}
+            .
+          </p>
+          {customizing && (
+            <div className="mt-2">
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked disabled className="h-4 w-4 accent-tegel" />
+                Nödvändiga: varukorg och kassa
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={marketingChecked}
+                  onChange={(e) => setMarketingChecked(e.target.checked)}
+                  className="h-4 w-4 accent-tegel"
+                />
+                Statistik och vilken kampanj du kom ifrån
+              </label>
+            </div>
+          )}
+        </div>
+        <div className="mt-4 grid shrink-0 auto-cols-fr grid-flow-col gap-2 lg:mt-0">
+          {customizing ? (
+            <button type="button" onClick={() => decide(marketingChecked)} className="knapp px-4">
               Spara val
             </button>
+          ) : (
+            <>
+              <button type="button" onClick={() => decide(false)} className="knapp px-2 lg:px-4">
+                Endast nödvändiga
+              </button>
+              <button type="button" onClick={() => decide(true)} className="knapp px-2 lg:px-4">
+                Acceptera alla
+              </button>
+            </>
           )}
         </div>
       </div>

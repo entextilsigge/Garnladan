@@ -122,7 +122,7 @@ export default function ProductImages({
       <p className="mb-2 text-xs text-mull">
         Ladda upp riktiga foton (PNG med transparens, JPG eller WebP, max 8 MB).
         Första bilden är huvudbild och visas i produktkort och produktlista.
-        Utan uppladdad bild visas den genererade illustrationen som idag.
+        Utan bild visas en ruta med texten Foto saknas.
       </p>
 
       <div
@@ -169,7 +169,7 @@ export default function ProductImages({
           {images.map((img, i) => (
             <div key={img.id} className="relative overflow-hidden rounded-xl ring-1 ring-kol/10">
               <div className="relative aspect-square bg-linne/40">
-                <Image src={img.url} alt="" fill sizes="200px" className="object-cover" />
+                <Image src={img.url} alt="" fill sizes="200px" className="object-contain" />
               </div>
               {i === 0 && (
                 <span className="absolute left-1.5 top-1.5 rounded-full bg-tegel px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-krita">

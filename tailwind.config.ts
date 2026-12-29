@@ -9,13 +9,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        krita: "#F7F2E8",
-        linne: "#EFE6D6",
-        sand: "#E2D3BC",
+        krita: "#FFFFFF",
+        linne: "#F3F3F3",
+        sand: "#D9D9D9",
         tegel: {
-          DEFAULT: "#A64B33",
-          dark: "#8A3B27",
-          light: "#C46B52",
+          DEFAULT: "#7C2A22",
+          dark: "#5F1E18",
+          light: "#9A3D33",
         },
         senap: {
           DEFAULT: "#C08A2B",
@@ -27,12 +27,18 @@ const config: Config = {
           light: "#4A6455",
         },
         cognac: "#8A5A33",
-        kol: "#241C14",
-        mull: "#5E4C3A",
+        kol: "#232120",
+        mull: "#5B5856",
       },
       fontFamily: {
-        display: ["var(--font-fraunces)", "Georgia", "serif"],
-        sans: ["var(--font-karla)", "system-ui", "sans-serif"],
+        display: ["var(--font-barlow-condensed)", "Arial Narrow", "sans-serif"],
+        sans: ["var(--font-source-sans)", "system-ui", "sans-serif"],
+      },
+      // Butikens tre textstorlekar. Värdena sätts i globals.css.
+      fontSize: {
+        stor: ["var(--text-stor)", { lineHeight: "var(--rad-stor)" }],
+        bas: ["var(--text-bas)", { lineHeight: "24px" }],
+        liten: ["var(--text-liten)", { lineHeight: "24px" }],
       },
       boxShadow: {
         mjuk: "0 2px 12px -2px rgba(36, 28, 20, 0.08), 0 8px 32px -8px rgba(36, 28, 20, 0.1)",

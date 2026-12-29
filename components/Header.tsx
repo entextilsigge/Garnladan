@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { usePathname } from "next/navigation";
+import { Suspense, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import Logo from "@/components/Logo";
+import Vimplar from "@/components/Vimplar";
 import { useCart } from "@/lib/cart";
-import { useSettings } from "@/lib/settings";
-import { formatPrice } from "@/lib/format";
 import { ACTIVE_CATEGORIES, CATEGORY_LABELS } from "@/lib/products";
 
 const NAV_LINKS = [
@@ -13,114 +13,120 @@ const NAV_LINKS = [
   ...ACTIVE_CATEGORIES.map((c) => ({ href: `/produkter?kategori=${c}`, label: CATEGORY_LABELS[c] })),
 ];
 
+const FAMILJ = "Från familjen bakom Tygladan, sedan 2000";
+
+function SearchForm({ id, autoFocus }: { id: string; autoFocus?: boolean }) {
+  return (
+    <form action="/produkter" role="search" className="flex">
+      <label htmlFor={id} className="sr-only">
+        Sök garn, material eller färg
+      </label>
+      <input
+        id={id}
+        name="q"
+        type="search"
+        required
+        autoFocus={autoFocus}
+        placeholder="Sök garn, material eller färg"
+        className="falt border-white"
+      />
+      <button type="submit" className="knapp border-l-0">
+        Sök
+      </button>
+    </form>
+  );
+}
+
+function NavItems({ current }: { current?: string }) {
+  return NAV_LINKS.map((link, i) => (
+    <li
+      key={link.href}
+      className={`border-white/30 ${i % 3 > 0 ? "border-l lg:border-l-0" : ""} ${i > 2 ? "border-t lg:border-t-0" : ""}`}
+    >
+      <Link
+        href={link.href}
+        aria-current={current === link.href ? "page" : undefined}
+        className="flex h-12 items-center justify-center whitespace-nowrap text-liten font-semibold decoration-2 underline-offset-8 hover:underline focus-visible:outline-offset-[-4px] aria-[current=page]:underline"
+      >
+        {link.label}
+      </Link>
+    </li>
+  ));
+}
+
+/** Stryker under den valda kategorin på Allt garn. */
+function ActiveNavItems() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const category = params.get("kategori");
+  const current =
+    pathname === "/produkter" && !params.get("q")
+      ? `/produkter${category ? `?kategori=${category}` : ""}`
+      : undefined;
+  return <NavItems current={current} />;
+}
+
 export default function Header() {
   const pathname = usePathname();
   const { itemCount, openDrawer } = useCart();
-  const settings = useSettings();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
-  // /admin är ett internt verktyg, inte en kundvänd sida — butikens header
-  // (kategorinav, varukorg, den gröna "Fri frakt"-toppen) hör inte hemma
-  // där (uppdrag 14). Se app/admin/layout.tsx för mer kontext.
+  // /admin är ett internt verktyg, inte en kundvänd sida.
   if (pathname?.startsWith("/admin")) return null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-kol/10 bg-krita/90 backdrop-blur-md">
-      <div className="bg-gran py-1.5 text-center text-xs font-medium tracking-wide text-krita/90">
-        {settings.freeShippingEnabled && (
-          <>Fri frakt över {formatPrice(settings.freeShippingThreshold)} · </>
-        )}
-        Skickas inom 24 timmar · Rötterna i Vänersborg sedan 2000
-      </div>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-baseline gap-2">
-          <span className="font-display text-2xl font-bold tracking-tight text-kol sm:text-[1.7rem]">
-            Garnladan
-          </span>
-          <span className="hidden text-[11px] font-medium uppercase tracking-[0.22em] text-tegel sm:inline">
-            Garn & hantverk
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 lg:flex">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="relative text-sm font-medium text-kol/80 transition-colors hover:text-tegel after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-tegel after:transition-all after:duration-300 hover:after:w-full"
+    <>
+      <header className="lada sticky top-0 z-40">
+        <div className="yta flex h-16 items-center justify-between gap-2 lg:h-20 lg:gap-8">
+          <Logo />
+          <div className="hidden w-full max-w-[480px] lg:block">
+            <SearchForm id="sok-dator" />
+          </div>
+          <div className="flex items-center min-[360px]:gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((v) => !v)}
+              aria-expanded={searchOpen}
+              aria-label={searchOpen ? "Stäng sök" : "Sök"}
+              className="flex h-12 w-12 items-center justify-center lg:hidden"
             >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={openDrawer}
-            className="relative flex items-center gap-2 rounded-full bg-kol px-4 py-2.5 text-sm font-medium text-krita transition-all hover:bg-tegel active:scale-95"
-            aria-label={`Öppna varukorgen, ${itemCount} varor`}
-          >
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                {searchOpen ? <path d="M5 5l14 14M19 5L5 19" /> : <path d="M15.5 15.5 21 21M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />}
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={openDrawer}
+              aria-label={`Öppna varukorgen, ${itemCount} varor`}
+              className="knapp gap-2 px-2 min-[360px]:px-4"
             >
-              <path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1H5.5a1 1 0 0 1-1-1.1L6 7Z" />
-              <path d="M9 10V6a3 3 0 0 1 6 0v4" />
-            </svg>
-            <span className="hidden sm:inline">Varukorg</span>
-            {itemCount > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-senap px-1.5 text-xs font-bold text-kol">
-                {itemCount}
-              </span>
-            )}
-          </button>
-          <button
-            onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-kol transition-colors hover:bg-linne lg:hidden"
-            aria-label={mobileOpen ? "Stäng menyn" : "Öppna menyn"}
-            aria-expanded={mobileOpen}
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden
-            >
-              {mobileOpen ? (
-                <path d="M6 6l12 12M18 6L6 18" />
-              ) : (
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              )}
-            </svg>
-          </button>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <path d="M4 8h16l-1.5 12h-13L4 8ZM8 8V7a4 4 0 0 1 8 0v1" />
+              </svg>
+              <span className="hidden lg:inline">Varukorg</span>
+              <span className="tabular-nums">{itemCount}</span>
+            </button>
+          </div>
         </div>
-      </div>
+        {searchOpen && (
+          <div className="yta pb-2 lg:hidden">
+            <SearchForm id="sok-mobil" autoFocus />
+          </div>
+        )}
+      </header>
 
-      {mobileOpen && (
-        <nav className="border-t border-kol/10 bg-krita px-4 py-3 lg:hidden">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              onClick={() => setMobileOpen(false)}
-              className="block rounded-lg px-3 py-2.5 text-[15px] font-medium text-kol transition-colors hover:bg-linne hover:text-tegel"
-            >
-              {link.label}
-            </Link>
-          ))}
+      <div className={`lada ${pathname === "/" ? "" : "border-b-2 border-white"}`}>
+        <p className="yta pb-2 text-liten lg:hidden">{FAMILJ}</p>
+        <nav aria-label="Garn" className="border-y border-white/30 lg:border-b-white">
+          <ul className="mx-auto grid max-w-[1280px] grid-cols-[26fr_40fr_34fr] lg:flex lg:gap-8 lg:px-8">
+            <Suspense fallback={<NavItems />}>
+              <ActiveNavItems />
+            </Suspense>
+            <li className="ml-auto hidden items-center text-liten lg:flex">{FAMILJ}</li>
+          </ul>
         </nav>
-      )}
-    </header>
+        <Vimplar />
+      </div>
+    </>
   );
 }

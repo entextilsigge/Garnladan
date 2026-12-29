@@ -23,6 +23,8 @@ export default function PaymentForm({
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Kortfälten hämtas från Stripe efter att steget visats.
+  const [ready, setReady] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,38 +59,44 @@ export default function PaymentForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="rounded-3xl bg-white/70 p-6 shadow-mjuk ring-1 ring-kol/5 sm:p-8">
-        <h2 className="font-display text-xl font-bold text-kol">Betalning</h2>
-        <p className="mt-1 text-sm text-mull">
-          Säker betalning via Stripe. Kort och Klarna visas automatiskt när
-          de är aktiverade.
+    <form onSubmit={handleSubmit} className="space-y-8">
+      <div className="border-t-2 border-kol pt-4">
+        <h2 className="text-bas font-bold">Betalning</h2>
+        <p className="mt-1 text-liten text-mull">
+          Betalningen sköts av Stripe. Vi ser aldrig dina kortuppgifter.
         </p>
-        <div className="mt-5">
-          <PaymentElement />
+        <div className="mt-4">
+          {!ready && !error && <p className="text-bas" role="status">Hämtar betalsätt…</p>}
+          <PaymentElement
+            onReady={() => setReady(true)}
+            onLoadError={({ error: loadError }) => {
+              console.error("[stripe-load-error]", loadError);
+              setError("Betalsätten kunde inte hämtas. Ladda om sidan och försök igen.");
+            }}
+          />
         </div>
       </div>
 
       {error && (
-        <p className="rounded-2xl bg-tegel/10 px-5 py-4 text-sm font-medium text-tegel-dark">
+        <p className="border-2 border-tegel p-4 text-bas">
           {error}
         </p>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col-reverse items-center gap-4 lg:flex-row lg:justify-between">
         <button
           type="button"
           onClick={onBack}
-          className="rounded-full border border-kol/15 px-8 py-4 text-sm font-medium text-kol transition-colors hover:bg-linne"
+          className="lank py-2 text-bas"
         >
-          ← Tillbaka till leverans
+          Tillbaka till leverans
         </button>
         <button
           type="submit"
-          disabled={!stripe || !elements || submitting}
-          className="flex-1 rounded-full bg-gran py-4 text-sm font-semibold text-krita transition-all hover:bg-gran-dark hover:shadow-lyft active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
+          disabled={!stripe || !elements || !ready || submitting}
+          className="knapp w-full lg:w-auto"
         >
-          {submitting ? "Behandlar betalningen…" : `Slutför köp — ${formatPrice(total)}`}
+          {submitting ? "Behandlar betalningen…" : `Betala ${formatPrice(total)}`}
         </button>
       </div>
     </form>

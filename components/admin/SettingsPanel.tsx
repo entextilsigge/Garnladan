@@ -306,10 +306,10 @@ export default function SettingsPanel({
       <div className="rounded-3xl bg-white/70 p-6 shadow-mjuk ring-1 ring-kol/5 sm:p-8">
         <h2 className="font-display text-xl font-bold text-kol">Databackup</h2>
         <p className="mt-1 text-sm text-mull">
-          All data (produkter, ordrar, kampanjer, nyhetsbrevsprenumeranter
-          m.m.) ligger i JSON-filer utan extern databas eller automatisk
-          backup. Ladda ner en .zip med hela datamappen och spara den någon
-          annanstans, t.ex. Google Drive.
+          Produkter, ordrar, kampanjer och prenumeranter ligger i databasen
+          Supabase och påverkas inte när sajten uppdateras. Här laddar du ner
+          en egen kopia (.zip) att spara någon annanstans, t.ex. i Google
+          Drive.
         </p>
         <a
           href="/api/admin/backup"

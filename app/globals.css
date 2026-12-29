@@ -12,22 +12,87 @@
     text-rendering: optimizeLegibility;
   }
 
+  :root {
+    --text-stor: 32px;
+    --rad-stor: 32px;
+    --text-bas: 16px;
+    --text-liten: 14px;
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --text-stor: 40px;
+      --rad-stor: 40px;
+      --text-bas: 18px;
+      --text-liten: 15px;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid #232120;
+    outline-offset: 2px;
+  }
+
+  .lada :focus-visible {
+    outline-color: #fff;
+  }
+
   ::selection {
-    @apply bg-senap/40 text-kol;
+    @apply bg-tegel text-white;
+  }
+}
+
+@layer components {
+  /* Falurött med stående lockpanel: breda brädor, smala lister var 40:e px. */
+  .lada {
+    background-color: #7c2a22;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.1) 0 1px,
+      rgb(255 255 255 / 0.025) 1px 7px,
+      rgb(0 0 0 / 0.1) 7px 8px,
+      transparent 8px 40px
+    );
+    color: #fff;
+  }
+
+  /* Butikens enda knapp. På rött får den en vit list runt om. */
+  .knapp {
+    @apply inline-flex min-h-12 items-center justify-center border-2 border-tegel bg-tegel px-6 text-center text-bas font-semibold text-white transition-colors duration-150;
+  }
+  .knapp:hover {
+    @apply border-tegel-dark bg-tegel-dark;
+  }
+  .knapp:disabled {
+    @apply cursor-not-allowed border-linne bg-linne text-mull;
+  }
+  .lada .knapp,
+  .lada .knapp:hover {
+    border-color: #fff;
+  }
+
+  /* Textlänk: alltid understruken, tjockare streck vid hover. */
+  .lank {
+    @apply underline decoration-1 underline-offset-4;
+  }
+  .lank:hover {
+    @apply decoration-2;
+  }
+
+  .falt {
+    @apply h-12 w-full border-2 border-kol bg-white px-4 text-bas text-kol placeholder:text-mull;
+  }
+
+  .rubrik {
+    @apply font-display text-stor font-bold;
+  }
+
+  .yta {
+    @apply mx-auto w-full max-w-[1280px] px-4 lg:px-8;
   }
 }
 
 @layer utilities {
-  /* Subtil stickad struktur (chevron-rader) som sektionstextur */
-  .knit-texture {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='20' viewBox='0 0 28 20'%3E%3Cpath d='M0 10 L7 3 L14 10 L21 3 L28 10' fill='none' stroke='%23F7F2E8' stroke-opacity='0.06' stroke-width='2.5'/%3E%3Cpath d='M0 20 L7 13 L14 20 L21 13 L28 20' fill='none' stroke='%23F7F2E8' stroke-opacity='0.06' stroke-width='2.5'/%3E%3C/svg%3E");
-  }
-
-  /* Samma textur i mörk trådfärg för ljusa sektioner */
-  .knit-texture-dark {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='20' viewBox='0 0 28 20'%3E%3Cpath d='M0 10 L7 3 L14 10 L21 3 L28 10' fill='none' stroke='%23241C14' stroke-opacity='0.045' stroke-width='2.5'/%3E%3Cpath d='M0 20 L7 13 L14 20 L21 13 L28 20' fill='none' stroke='%23241C14' stroke-opacity='0.045' stroke-width='2.5'/%3E%3C/svg%3E");
-  }
-
   .line-clamp-1 {
     display: -webkit-box;
     -webkit-line-clamp: 1;

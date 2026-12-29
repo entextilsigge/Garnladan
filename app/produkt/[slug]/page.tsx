@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ProductCard from "@/components/ProductCard";
+import ProductGrid from "@/components/ProductGrid";
 import ProductDetail from "@/components/ProductDetail";
 import { getProductBySlug, getRelatedProducts } from "@/lib/data/productStore";
 import { CATEGORY_LABELS } from "@/lib/products";
@@ -43,54 +43,41 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
   const related = await getRelatedProducts(params.slug);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      {/* Brödsmulor */}
-      <nav aria-label="Brödsmulor" className="mb-8 text-sm text-mull">
-        <ol className="flex flex-wrap items-center gap-1.5">
-          <li>
-            <Link href="/" className="transition-colors hover:text-tegel">
-              Hem
-            </Link>
-          </li>
-          <li aria-hidden>·</li>
-          <li>
-            <Link href="/produkter" className="transition-colors hover:text-tegel">
-              Allt garn
-            </Link>
-          </li>
-          <li aria-hidden>·</li>
-          {product.categories[0] && (
-            <>
-              <li>
+    <>
+      <div className="yta pb-8 pt-4 lg:pb-16 lg:pt-8">
+        <nav aria-label="Brödsmulor" className="text-liten text-mull">
+          <ol className="flex flex-wrap gap-x-2">
+            <li>
+              <Link href="/produkter" className="underline-offset-4 hover:underline">
+                Allt garn
+              </Link>
+            </li>
+            {product.categories[0] && (
+              <li className="flex gap-x-2">
+                <span aria-hidden>/</span>
                 <Link
                   href={`/produkter?kategori=${product.categories[0]}`}
-                  className="transition-colors hover:text-tegel"
+                  className="underline-offset-4 hover:underline"
                 >
                   {CATEGORY_LABELS[product.categories[0]]}
                 </Link>
               </li>
-              <li aria-hidden>·</li>
-            </>
-          )}
-          <li className="font-medium text-kol">{product.name}</li>
-        </ol>
-      </nav>
+            )}
+            <li aria-current="page" className="flex gap-x-2 text-kol">
+              <span aria-hidden>/</span>
+              {product.name}
+            </li>
+          </ol>
+        </nav>
+        <ProductDetail product={product} />
+      </div>
 
-      <ProductDetail product={product} />
-
-      {/* Relaterade produkter */}
       {related.length > 0 && (
-        <section className="mt-20">
-          <h2 className="font-display text-2xl font-bold text-kol sm:text-3xl">
-            Passar bra ihop med
-          </h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((p) => (
-              <ProductCard key={p.slug} product={p} />
-            ))}
-          </div>
+        <section className="yta border-t border-sand py-8 lg:py-16">
+          <h2 className="rubrik mb-4 lg:mb-8">Liknande garn</h2>
+          <ProductGrid products={related} />
         </section>
       )}
-    </div>
+    </>
   );
 }

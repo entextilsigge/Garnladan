@@ -21,27 +21,15 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-24 text-center sm:px-6">
-      <p className="font-display text-6xl font-bold text-tegel">Oj då</p>
-      <h1 className="mt-4 font-display text-3xl font-bold text-kol">
-        Något gick fel
-      </h1>
-      <p className="mt-3 text-mull">
-        Ett oväntat fel inträffade. Det är inte du som gjort något fel —
-        försök igen om en liten stund.
-      </p>
-      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={reset}
-          className="inline-block rounded-full bg-tegel px-8 py-3.5 text-sm font-semibold text-krita transition-colors hover:bg-tegel-dark"
-        >
+    <div className="yta py-8 lg:py-16">
+      <h1 className="rubrik">Något gick fel</h1>
+      <p className="mt-2 text-bas">Felet ligger hos oss. Försök igen om en stund.</p>
+      <div className="mt-6 flex flex-wrap items-center gap-6">
+        <button type="button" onClick={reset} className="knapp">
           Försök igen
         </button>
-        <a
-          href="/"
-          className="inline-block rounded-full border border-kol/15 px-8 py-3.5 text-sm font-medium text-kol transition-colors hover:bg-linne"
-        >
+        {/* Vanlig länk: hela sidan laddas om efter ett fel. */}
+        <a href="/" className="lank py-2 text-bas">
           Till startsidan
         </a>
       </div>

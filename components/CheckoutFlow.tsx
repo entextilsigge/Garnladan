@@ -36,8 +36,7 @@ const EMPTY_SHIPPING: ShippingDetails = {
   shippingMethod: "ombud",
 };
 
-const inputClass =
-  "w-full rounded-xl border border-kol/15 bg-white/80 px-4 py-3 text-sm text-kol placeholder:text-mull/50 focus:border-tegel focus:outline-none focus:ring-2 focus:ring-tegel/25";
+const inputClass = "falt";
 
 // Obligatorisk innan en order kan slutföras — se checket i handlePayment
 // (mockat flöde) respektive termsAccepted-proppen till Stripe-flödet.
@@ -51,34 +50,34 @@ function TermsCheckbox({
   error?: string | null;
 }) {
   return (
-    <div className="rounded-2xl bg-linne/50 p-4">
-      <label className="flex cursor-pointer items-start gap-3 text-sm text-kol">
+    <div>
+      <label className="flex cursor-pointer items-start gap-2 text-bas">
         <input
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="mt-0.5 h-4 w-4 accent-tegel"
+          className="mt-1 h-4 w-4 shrink-0 accent-tegel"
         />
         <span>
           Jag har läst och godkänner{" "}
-          <Link href="/villkor" target="_blank" className="text-tegel underline underline-offset-2">
+          <Link href="/villkor" target="_blank" className="lank">
             villkoren
           </Link>{" "}
           samt{" "}
-          <Link href="/integritetspolicy" target="_blank" className="text-tegel underline underline-offset-2">
+          <Link href="/integritetspolicy" target="_blank" className="lank">
             integritetspolicyn
           </Link>
           .
         </span>
       </label>
-      {error && <p className="mt-2 text-xs font-medium text-tegel-dark">{error}</p>}
+      {error && <p className="mt-2 text-liten font-semibold text-tegel">{error}</p>}
     </div>
   );
 }
 
 export default function CheckoutFlow() {
   const router = useRouter();
-  const { lines, subtotal, clearCart } = useCart();
+  const { lines, subtotal, isReady, clearCart } = useCart();
   const settings = useSettings();
   const [step, setStep] = useState<Step>("leverans");
   const [shipping, setShipping] = useState<ShippingDetails>(EMPTY_SHIPPING);
@@ -98,20 +97,14 @@ export default function CheckoutFlow() {
     }
   }, []);
 
+  if (!isReady) return <div className="min-h-screen" aria-hidden />;
+
   if (lines.length === 0 && !isProcessing) {
     return (
-      <div className="mx-auto max-w-xl rounded-3xl bg-linne/60 px-6 py-16 text-center">
-        <p className="font-display text-2xl font-semibold text-kol">
-          Din varukorg är tom
-        </p>
-        <p className="mt-3 text-mull">
-          Lägg något mjukt i korgen innan du går till kassan.
-        </p>
-        <Link
-          href="/produkter"
-          className="mt-7 inline-block rounded-full bg-tegel px-8 py-3.5 text-sm font-semibold text-krita transition-colors hover:bg-tegel-dark"
-        >
-          Till sortimentet
+      <div>
+        <p className="text-bas">Varukorgen är tom.</p>
+        <Link href="/produkter" className="knapp mt-6">
+          Se allt garn
         </Link>
       </div>
     );
@@ -178,46 +171,37 @@ export default function CheckoutFlow() {
   const steps: { id: Step | "bekraftelse"; label: string }[] = [
     { id: "leverans", label: "1. Leverans" },
     { id: "betalning", label: "2. Betalning" },
-    { id: "bekraftelse", label: "3. Bekräftelse" },
+    { id: "bekraftelse", label: "3. Klart" },
   ];
+  const activeStep = steps.findIndex((s) => s.id === step);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
+    <div className="lg:grid lg:grid-cols-[1fr_400px] lg:gap-16">
       <div>
-        {/* Stegindikator */}
-        <ol className="flex items-center gap-2 text-sm">
-          {steps.map((s, i) => {
-            const isActive = s.id === step;
-            const isDone = s.id === "leverans" && step === "betalning";
-            return (
-              <li key={s.id} className="flex items-center gap-2">
-                {i > 0 && <span className="h-px w-6 bg-kol/20 sm:w-10" aria-hidden />}
-                <span
-                  className={`rounded-full px-3.5 py-1.5 font-medium transition-colors ${
-                    isActive
-                      ? "bg-kol text-krita"
-                      : isDone
-                        ? "bg-gran/15 text-gran"
-                        : "bg-linne text-mull"
-                  }`}
-                >
-                  {isDone ? "✓ Leverans" : s.label}
-                </span>
-              </li>
-            );
-          })}
+        <ol className="grid grid-cols-3 gap-2">
+          {steps.map((s, i) => (
+            <li
+              key={s.id}
+              aria-current={i === activeStep ? "step" : undefined}
+              className={`border-t-4 pt-2 text-liten ${
+                i <= activeStep ? "border-tegel font-semibold" : "border-sand text-mull"
+              }`}
+            >
+              {s.label}
+            </li>
+          ))}
         </ol>
 
         {/* ------------------------------------------------- Steg 1: Leverans */}
         {step === "leverans" && (
-          <form onSubmit={handleShippingSubmit} className="mt-8 space-y-6">
-            <div className="rounded-3xl bg-white/70 p-6 shadow-mjuk ring-1 ring-kol/5 sm:p-8">
-              <h2 className="font-display text-xl font-bold text-kol">
+          <form onSubmit={handleShippingSubmit} className="mt-8 space-y-8">
+            <div className="border-t-2 border-kol pt-4">
+              <h2 className="text-bas font-bold">
                 Dina uppgifter
               </h2>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="firstName" className="mb-1.5 block text-sm font-medium text-kol">
+                  <label htmlFor="firstName" className="mb-1 block text-liten font-semibold">
                     Förnamn
                   </label>
                   <input
@@ -230,7 +214,7 @@ export default function CheckoutFlow() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="lastName" className="mb-1.5 block text-sm font-medium text-kol">
+                  <label htmlFor="lastName" className="mb-1 block text-liten font-semibold">
                     Efternamn
                   </label>
                   <input
@@ -242,8 +226,8 @@ export default function CheckoutFlow() {
                     className={inputClass}
                   />
                 </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-kol">
+                <div className="col-span-2">
+                  <label htmlFor="email" className="mb-1 block text-liten font-semibold">
                     E-postadress
                   </label>
                   <input
@@ -251,14 +235,14 @@ export default function CheckoutFlow() {
                     type="email"
                     required
                     autoComplete="email"
-                    placeholder="Hit skickas orderbekräftelsen"
+                    placeholder="Hit skickar vi orderbekräftelsen"
                     value={shipping.email}
                     onChange={(e) => updateField("email", e.target.value)}
                     className={inputClass}
                   />
                 </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="address" className="mb-1.5 block text-sm font-medium text-kol">
+                <div className="col-span-2">
+                  <label htmlFor="address" className="mb-1 block text-liten font-semibold">
                     Gatuadress
                   </label>
                   <input
@@ -271,7 +255,7 @@ export default function CheckoutFlow() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="postalCode" className="mb-1.5 block text-sm font-medium text-kol">
+                  <label htmlFor="postalCode" className="mb-1 block text-liten font-semibold">
                     Postnummer
                   </label>
                   <input
@@ -279,7 +263,7 @@ export default function CheckoutFlow() {
                     required
                     inputMode="numeric"
                     pattern="[0-9]{3}\s?[0-9]{2}"
-                    title="Fem siffror, t.ex. 793 31"
+                    title="Fem siffror, till exempel 468 30"
                     autoComplete="postal-code"
                     value={shipping.postalCode}
                     onChange={(e) => updateField("postalCode", e.target.value)}
@@ -287,7 +271,7 @@ export default function CheckoutFlow() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="city" className="mb-1.5 block text-sm font-medium text-kol">
+                  <label htmlFor="city" className="mb-1 block text-liten font-semibold">
                     Ort
                   </label>
                   <input
@@ -302,37 +286,37 @@ export default function CheckoutFlow() {
               </div>
             </div>
 
-            <div className="rounded-3xl bg-white/70 p-6 shadow-mjuk ring-1 ring-kol/5 sm:p-8">
-              <h2 className="font-display text-xl font-bold text-kol">Leveranssätt</h2>
-              <div className="mt-5 space-y-3">
+            <div className="border-t-2 border-kol pt-4">
+              <h2 className="text-bas font-bold">Leveranssätt</h2>
+              <div className="mt-4 space-y-2">
                 {SHIPPING_OPTIONS.map((option) => {
                   const optionCost = calculateShippingCost(subtotal, option.id, settings);
                   return (
                     <label
                       key={option.id}
-                      className={`flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition-all ${
+                      className={`flex cursor-pointer items-center justify-between gap-4 border-2 p-4 transition-colors duration-150 ${
                         shipping.shippingMethod === option.id
-                          ? "border-tegel bg-tegel/[0.05] ring-1 ring-tegel"
-                          : "border-kol/10 hover:border-kol/30"
+                          ? "border-kol"
+                          : "border-sand hover:border-mull"
                       }`}
                     >
-                      <span className="flex items-center gap-3">
+                      <span className="flex items-center gap-4">
                         <input
                           type="radio"
                           name="shippingMethod"
                           checked={shipping.shippingMethod === option.id}
                           onChange={() => updateField("shippingMethod", option.id)}
-                          className="h-4 w-4 accent-tegel"
+                          className="h-4 w-4 shrink-0 accent-tegel"
                         />
                         <span>
-                          <span className="block text-sm font-semibold text-kol">
+                          <span className="block text-bas font-semibold">
                             {option.label}
                           </span>
-                          <span className="block text-xs text-mull">{option.description}</span>
+                          <span className="block text-liten text-mull">{option.description}</span>
                         </span>
                       </span>
-                      <span className="text-sm font-semibold text-kol">
-                        {optionCost === 0 ? "Fritt" : formatPrice(optionCost)}
+                      <span className="shrink-0 text-bas font-semibold tabular-nums">
+                        {formatPrice(optionCost)}
                       </span>
                     </label>
                   );
@@ -342,7 +326,7 @@ export default function CheckoutFlow() {
 
             <button
               type="submit"
-              className="w-full rounded-full bg-tegel py-4 text-sm font-semibold text-krita transition-all hover:bg-tegel-dark hover:shadow-lyft active:scale-[0.99] sm:w-auto sm:px-14"
+              className="knapp w-full lg:w-auto"
             >
               Fortsätt till betalning
             </button>
@@ -351,7 +335,7 @@ export default function CheckoutFlow() {
 
         {/* ------------------------------------------------ Steg 2: Betalning */}
         {step === "betalning" && stripeEnabled && (
-          <div className="mt-8 space-y-6">
+          <div className="mt-8 space-y-8">
             <TermsCheckbox
               checked={termsAccepted}
               onChange={(value) => {
@@ -372,20 +356,20 @@ export default function CheckoutFlow() {
         )}
 
         {step === "betalning" && !stripeEnabled && (
-          <form onSubmit={handlePayment} className="mt-8 space-y-6">
-            <div className="rounded-3xl bg-white/70 p-6 shadow-mjuk ring-1 ring-kol/5 sm:p-8">
-              <h2 className="font-display text-xl font-bold text-kol">
+          <form onSubmit={handlePayment} className="mt-8 space-y-8">
+            <div className="border-t-2 border-kol pt-4">
+              <h2 className="text-bas font-bold">
                 Välj betalsätt
               </h2>
-              <p className="mt-1 text-sm text-mull">
+              <p className="mt-1 text-liten text-mull">
                 Demoläge: ingen riktig betalning genomförs.
               </p>
-              <div className="mt-5 space-y-3">
+              <div className="mt-4 space-y-2">
                 <label
-                  className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition-all ${
+                  className={`flex cursor-pointer items-center gap-4 border-2 p-4 transition-colors duration-150 ${
                     paymentMethod === "kort"
-                      ? "border-tegel bg-tegel/[0.05] ring-1 ring-tegel"
-                      : "border-kol/10 hover:border-kol/30"
+                      ? "border-kol"
+                      : "border-sand hover:border-mull"
                   }`}
                 >
                   <input
@@ -393,20 +377,20 @@ export default function CheckoutFlow() {
                     name="paymentMethod"
                     checked={paymentMethod === "kort"}
                     onChange={() => setPaymentMethod("kort")}
-                    className="h-4 w-4 accent-tegel"
+                    className="h-4 w-4 shrink-0 accent-tegel"
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-kol">Kortbetalning</span>
-                    <span className="block text-xs text-mull">
+                    <span className="block text-bas font-semibold">Kortbetalning</span>
+                    <span className="block text-liten text-mull">
                       Visa, Mastercard — via Stripe (kopplas in senare)
                     </span>
                   </span>
                 </label>
                 <label
-                  className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition-all ${
+                  className={`flex cursor-pointer items-center gap-4 border-2 p-4 transition-colors duration-150 ${
                     paymentMethod === "klarna"
-                      ? "border-tegel bg-tegel/[0.05] ring-1 ring-tegel"
-                      : "border-kol/10 hover:border-kol/30"
+                      ? "border-kol"
+                      : "border-sand hover:border-mull"
                   }`}
                 >
                   <input
@@ -414,11 +398,11 @@ export default function CheckoutFlow() {
                     name="paymentMethod"
                     checked={paymentMethod === "klarna"}
                     onChange={() => setPaymentMethod("klarna")}
-                    className="h-4 w-4 accent-tegel"
+                    className="h-4 w-4 shrink-0 accent-tegel"
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-kol">Klarna</span>
-                    <span className="block text-xs text-mull">
+                    <span className="block text-bas font-semibold">Klarna</span>
+                    <span className="block text-liten text-mull">
                       Betala direkt, senare eller delbetala (kopplas in senare)
                     </span>
                   </span>
@@ -426,9 +410,9 @@ export default function CheckoutFlow() {
               </div>
 
               {paymentMethod === "kort" && (
-                <div className="mt-5 grid gap-4 rounded-2xl bg-linne/50 p-5 sm:grid-cols-2">
-                  <div className="sm:col-span-2">
-                    <label htmlFor="cardNumber" className="mb-1.5 block text-sm font-medium text-kol">
+                <div className="mt-4 grid grid-cols-2 gap-4">
+                  <div className="col-span-2">
+                    <label htmlFor="cardNumber" className="mb-1 block text-liten font-semibold">
                       Kortnummer
                     </label>
                     <input
@@ -439,13 +423,13 @@ export default function CheckoutFlow() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="cardExpiry" className="mb-1.5 block text-sm font-medium text-kol">
+                    <label htmlFor="cardExpiry" className="mb-1 block text-liten font-semibold">
                       Giltigt t.o.m.
                     </label>
                     <input id="cardExpiry" placeholder="MM/ÅÅ" className={inputClass} />
                   </div>
                   <div>
-                    <label htmlFor="cardCvc" className="mb-1.5 block text-sm font-medium text-kol">
+                    <label htmlFor="cardCvc" className="mb-1 block text-liten font-semibold">
                       CVC
                     </label>
                     <input id="cardCvc" inputMode="numeric" placeholder="123" className={inputClass} />
@@ -464,25 +448,25 @@ export default function CheckoutFlow() {
             />
 
             {error && (
-              <p className="rounded-2xl bg-tegel/10 px-5 py-4 text-sm font-medium text-tegel-dark">
+              <p className="border-2 border-tegel p-4 text-bas">
                 {error}
               </p>
             )}
 
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col-reverse items-center gap-4 lg:flex-row lg:justify-between">
               <button
                 type="button"
                 onClick={() => setStep("leverans")}
-                className="rounded-full border border-kol/15 px-8 py-4 text-sm font-medium text-kol transition-colors hover:bg-linne"
+                className="lank py-2 text-bas"
               >
-                ← Tillbaka till leverans
+                Tillbaka till leverans
               </button>
               <button
                 type="submit"
                 disabled={isProcessing}
-                className="flex-1 rounded-full bg-gran py-4 text-sm font-semibold text-krita transition-all hover:bg-gran-dark hover:shadow-lyft active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
+                className="knapp w-full lg:w-auto"
               >
-                {isProcessing ? "Behandlar betalningen…" : `Slutför köp — ${formatPrice(total)}`}
+                {isProcessing ? "Behandlar betalningen…" : `Betala ${formatPrice(total)}`}
               </button>
             </div>
           </form>
@@ -490,45 +474,41 @@ export default function CheckoutFlow() {
       </div>
 
       {/* -------------------------------------------------- Ordersammandrag */}
-      <aside className="h-fit rounded-3xl bg-linne/70 p-6 lg:sticky lg:top-28">
-        <h2 className="font-display text-xl font-bold text-kol">Din beställning</h2>
-        <ul className="mt-4 space-y-3">
+      <aside className="mt-8 h-fit border-t-2 border-kol pt-4 lg:sticky lg:top-28 lg:mt-0">
+        <h2 className="text-bas font-bold">Din beställning</h2>
+        <ul className="mt-2">
           {lines.map((line) => (
             <li
               key={`${line.product.slug}-${line.colorway.name}`}
-              className="flex items-center gap-3"
+              className="flex gap-4 border-b border-sand py-2"
             >
-              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-                <ProductLineThumb
-                  product={line.product}
-                  colorway={line.colorway}
-                  className="h-full w-full"
-                />
-              </div>
-              <div className="flex-1 text-sm">
-                <p className="font-medium leading-tight text-kol">{line.product.name}</p>
-                <p className="text-xs text-mull">
-                  {line.colorway.name} · {line.quantity} st
+              <ProductLineThumb
+                product={line.product}
+                colorway={line.colorway}
+                className="h-16 w-16 shrink-0 border border-sand"
+              />
+              <div className="min-w-0 flex-1 self-center">
+                <p className="text-bas font-semibold">{line.product.name}</p>
+                <p className="text-liten text-mull">
+                  {line.colorway.name}, {line.quantity} st
                 </p>
               </div>
-              <p className="text-sm font-medium text-kol">{formatPrice(line.lineTotal)}</p>
+              <p className="self-center text-bas tabular-nums">{formatPrice(line.lineTotal)}</p>
             </li>
           ))}
         </ul>
-        <dl className="mt-5 space-y-2 border-t border-kol/10 pt-4 text-sm">
+        <dl className="mt-4 text-bas">
           <div className="flex justify-between">
-            <dt className="text-mull">Delsumma</dt>
-            <dd className="font-medium text-kol">{formatPrice(subtotal)}</dd>
+            <dt>Garn</dt>
+            <dd className="tabular-nums">{formatPrice(subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-mull">Frakt ({shippingOption.label})</dt>
-            <dd className="font-medium text-kol">
-              {shippingCost === 0 ? "Fritt" : formatPrice(shippingCost)}
-            </dd>
+            <dt>Frakt, {shippingOption.label}</dt>
+            <dd className="tabular-nums">{formatPrice(shippingCost)}</dd>
           </div>
-          <div className="flex justify-between border-t border-kol/10 pt-3">
-            <dt className="font-semibold text-kol">Totalt inkl. moms</dt>
-            <dd className="font-display text-lg font-bold text-kol">{formatPrice(total)}</dd>
+          <div className="mt-2 flex justify-between border-t border-sand pt-2 font-bold">
+            <dt>Att betala inkl. moms</dt>
+            <dd className="tabular-nums">{formatPrice(total)}</dd>
           </div>
         </dl>
       </aside>

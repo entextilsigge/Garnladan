@@ -1,262 +1,246 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import YarnImage from "@/components/YarnImage";
+import { useState } from "react";
+import FotoSaknas from "@/components/FotoSaknas";
 import { useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
+import { colorOfPhoto, photoForColor } from "@/lib/photo-colors";
 import { WEIGHT_LABELS, type Product } from "@/lib/products";
+import { useSettings } from "@/lib/settings";
 
 export default function ProductDetail({ product }: { product: Product }) {
   const { addItem } = useCart();
-  const [selectedColor, setSelectedColor] = useState(product.colorways[0]);
-  const [quantity, setQuantity] = useState(1);
+  const settings = useSettings();
+  const images = product.images ?? [];
+
+  // Börja med färgen på första fotot, annars första färgen i lager.
+  const [selectedColor, setSelectedColor] = useState(() => {
+    const shown = images[0] && colorOfPhoto(product, images[0]);
+    return (
+      product.colorways.find((c) => c.name === shown && c.stock > 0) ??
+      product.colorways.find((c) => c.stock > 0) ??
+      product.colorways[0]
+    );
+  });
   const [activeImage, setActiveImage] = useState(0);
-  const [justAdded, setJustAdded] = useState(false);
+  const [quantity, setQuantity] = useState(1);
 
   const isSoldOut = selectedColor.stock <= 0;
+  const image = images[activeImage];
+  const imageColor = image && colorOfPhoto(product, image);
 
-  // Håll antalet inom lagersaldot när kunden byter färg
-  useEffect(() => {
-    setQuantity((q) => Math.min(Math.max(q, 1), Math.max(selectedColor.stock, 1)));
-  }, [selectedColor]);
+  // Flerfärgat garn visas med en bit av fotot i stället för en medelfärg,
+  // men bara när alla färger har foto så att proverna ser likadana ut.
+  const photoSwatches =
+    product.categories.includes("randigt") &&
+    product.colorways.every((c) => photoForColor(product, c.name));
 
-  // Tre vyer per färg: härva, alternativ vinkel, stickad närbild — hoppas
-  // helt över om en riktig produktbild finns inlagd i admin.
-  const images = [
-    { variant: "skein" as const, seed: `${product.slug}-a`, band: true },
-    { variant: "skein" as const, seed: `${product.slug}-b`, band: false },
-    { variant: "detail" as const, seed: `${product.slug}-c`, band: false },
-  ];
-
-  function handleAddToCart() {
-    if (isSoldOut) return;
-    addItem(product.slug, selectedColor.name, quantity);
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 2000);
+  function chooseColor(name: string) {
+    const color = product.colorways.find((c) => c.name === name);
+    if (!color) return;
+    setSelectedColor(color);
+    setQuantity((q) => Math.min(q, Math.max(color.stock, 1)));
+    const photo = photoForColor(product, name);
+    if (photo) setActiveImage(images.indexOf(photo));
   }
 
-  const specs: [string, string][] = [
-    ["Fibersammansättning", product.composition],
-    ["Vikt per nystan", `${product.grams} g`],
-    ["Löpmeter", `${product.meterage} m`],
-    ["Garntjocklek", WEIGHT_LABELS[product.weightClass]],
-    ["Rekommenderad sticka", product.needleSize],
-    ["Stickfasthet", product.gauge],
-    ["Tvättråd", product.care],
-  ];
+  function chooseImage(index: number) {
+    setActiveImage(index);
+    const name = colorOfPhoto(product, images[index]);
+    if (name) chooseColor(name);
+  }
+
+  const specs: [string, string][] = (
+    [
+      ["Material", product.composition],
+      ["Vikt", `${product.grams} g`],
+      ["Löpmeter", `${product.meterage} m`],
+      ["Stickor", product.needleSize],
+      ["Garntjocklek", WEIGHT_LABELS[product.weightClass]],
+      ["Stickfasthet", product.gauge],
+      ["Tvättråd", product.care],
+    ] as [string, string][]
+  ).filter(([, value]) => value);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-      {/* ------------------------------------------------------- Galleri -- */}
-      <div>
-        {product.images && product.images.length > 0 ? (
-          <>
-            <div className="relative aspect-square overflow-hidden rounded-3xl shadow-mjuk ring-1 ring-kol/5">
-              <Image
-                key={product.images[activeImage]?.id}
-                src={product.images[activeImage]?.url ?? product.images[0].url}
-                alt={product.name}
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                priority
-                className="object-cover"
-              />
-            </div>
-            {product.images.length > 1 && (
-              <div className="mt-4 grid grid-cols-3 gap-3">
-                {product.images.map((img, i) => (
-                  <button
-                    key={img.id}
-                    onClick={() => setActiveImage(i)}
-                    className={`relative aspect-square overflow-hidden rounded-2xl ring-2 transition-all ${
-                      activeImage === i
-                        ? "ring-tegel"
-                        : "ring-transparent opacity-70 hover:opacity-100"
-                    }`}
-                    aria-label={`Visa bild ${i + 1}`}
-                  >
-                    <Image src={img.url} alt="" fill sizes="200px" className="object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </>
-        ) : product.imageUrl ? (
-          <div className="overflow-hidden rounded-3xl shadow-mjuk ring-1 ring-kol/5">
-            {/* Äldre manuell URL-override, godtycklig extern host — kan inte
-                köras genom next/image utan att den vitlistas i
-                next.config.mjs, så en vanlig <img> används här. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={product.imageUrl}
-              alt={product.name}
-              className="h-full w-full object-cover"
+    <div className="mt-4 lg:mt-8 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16">
+      {/* --------------------------------------------- Namn och pris -- */}
+      <div className="lg:col-start-2">
+        <h1 className="rubrik">{product.name}</h1>
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <span className="rubrik tabular-nums text-tegel">{formatPrice(product.price)}</span>
+          <span className="text-liten text-mull">per nystan ({product.grams} g), inkl. moms</span>
+        </p>
+      </div>
+
+      {/* ------------------------------------------------------ Bilder -- */}
+      <div className="mt-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0">
+        <div className="relative aspect-square border border-sand bg-white">
+          {image ? (
+            <Image
+              src={image.url}
+              alt={imageColor ? `${product.name}, ${imageColor}` : product.name}
+              fill
+              sizes="(min-width: 1024px) 576px, 100vw"
+              priority
+              className="object-contain"
             />
-          </div>
-        ) : (
-          <>
-            <div className="overflow-hidden rounded-3xl shadow-mjuk ring-1 ring-kol/5">
-              <YarnImage
-                key={`${selectedColor.name}-${activeImage}`}
-                colorway={selectedColor}
-                seed={images[activeImage].seed}
-                variant={images[activeImage].variant}
-                band={images[activeImage].band}
-                className="h-full w-full"
-              />
-            </div>
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              {images.map((img, i) => (
+          ) : product.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
+          ) : (
+            <FotoSaknas />
+          )}
+          {/* Ligger ovanpå bilden så att inget hoppar när man byter färg. */}
+          {imageColor && imageColor !== selectedColor.name && (
+            <p className="absolute inset-x-0 bottom-0 border-t border-sand bg-linne px-4 py-2 text-center text-liten">
+              Bilden visar {imageColor}. Foto på {selectedColor.name} saknas.
+            </p>
+          )}
+        </div>
+        {images.length > 1 && (
+          <ul className="mt-2 grid grid-cols-5 gap-2 lg:mt-4 lg:gap-4">
+            {images.map((img, i) => (
+              <li key={img.id}>
                 <button
-                  key={img.seed}
-                  onClick={() => setActiveImage(i)}
-                  className={`overflow-hidden rounded-2xl ring-2 transition-all ${
-                    activeImage === i
-                      ? "ring-tegel"
-                      : "ring-transparent opacity-70 hover:opacity-100"
+                  type="button"
+                  onClick={() => chooseImage(i)}
+                  aria-label={`Visa ${colorOfPhoto(product, img) ?? `bild ${i + 1}`}`}
+                  aria-pressed={activeImage === i}
+                  className={`relative block aspect-square w-full border-2 bg-white transition-colors duration-150 ${
+                    activeImage === i ? "border-kol" : "border-sand hover:border-mull"
                   }`}
-                  aria-label={
-                    img.variant === "detail"
-                      ? "Visa närbild på stickad yta"
-                      : `Visa härva, vy ${i + 1}`
-                  }
                 >
-                  <YarnImage
-                    colorway={selectedColor}
-                    seed={img.seed}
-                    variant={img.variant}
-                    band={img.band}
-                    className="h-full w-full"
-                  />
+                  <Image src={img.url} alt="" fill sizes="104px" className="object-contain" />
                 </button>
-              ))}
-            </div>
-          </>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
-      {/* ---------------------------------------------------------- Info -- */}
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-tegel">
-          {product.composition}
-        </p>
-        <h1 className="mt-2 font-display text-4xl font-bold leading-tight text-kol">
-          {product.name}
-        </h1>
-        <p className="mt-2 text-[17px] text-mull">{product.tagline}</p>
-
-        <p className="mt-5 font-display text-3xl font-bold text-kol">
-          {formatPrice(product.price)}
-          <span className="ml-2 text-sm font-normal text-mull">
-            / nystan à {product.grams} g
-          </span>
-        </p>
-
-        {/* Färgväljare */}
-        <div className="mt-7">
-          <p className="text-sm font-semibold text-kol">
-            Färg: <span className="font-normal text-mull">{selectedColor.name}</span>
-            {isSoldOut && (
-              <span className="ml-2 font-semibold text-tegel">— slut i lager</span>
-            )}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2.5">
-            {product.colorways.map((c) => (
-              <button
-                key={c.name}
-                onClick={() => setSelectedColor(c)}
-                title={c.stock <= 0 ? `${c.name} — slut i lager` : c.name}
-                className={`relative h-11 w-11 rounded-full ring-2 ring-offset-2 ring-offset-krita transition-all hover:scale-110 ${
-                  selectedColor.name === c.name ? "ring-tegel" : "ring-kol/10"
-                } ${c.stock <= 0 ? "opacity-40" : ""}`}
-                style={{ backgroundColor: c.hex }}
-                aria-label={
-                  c.stock <= 0 ? `Välj färgen ${c.name} (slut i lager)` : `Välj färgen ${c.name}`
-                }
-                aria-pressed={selectedColor.name === c.name}
-              >
-                {c.stock <= 0 && (
+      {/* --------------------------------------------------------- Köp -- */}
+      <div className="mt-8 lg:col-start-2 lg:mt-6">
+        <fieldset>
+          <legend className="text-bas">
+            <span className="font-semibold">Färg:</span> {selectedColor.name}
+          </legend>
+          <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))] gap-2">
+            {product.colorways.map((c) => {
+              const selected = c.name === selectedColor.name;
+              const soldOut = c.stock <= 0;
+              const photo = photoSwatches && photoForColor(product, c.name);
+              return (
+                <button
+                  key={c.name}
+                  type="button"
+                  onClick={() => chooseColor(c.name)}
+                  title={soldOut ? `${c.name}, slut i lager` : c.name}
+                  aria-label={soldOut ? `${c.name}, slut i lager` : c.name}
+                  aria-pressed={selected}
+                  className={`group aspect-square ${selected ? "border-2 border-kol p-1" : ""}`}
+                >
                   <span
-                    className="pointer-events-none absolute inset-0 rounded-full"
-                    style={{
-                      background:
-                        "linear-gradient(45deg, transparent 46%, #241C14 48%, #241C14 52%, transparent 54%)",
-                    }}
-                    aria-hidden
-                  />
-                )}
-              </button>
-            ))}
+                    className="relative block h-full w-full overflow-hidden border border-kol/20 transition-colors duration-150 group-hover:border-kol"
+                    style={{ backgroundColor: c.hex }}
+                  >
+                    {photo && (
+                      <Image
+                        src={photo.url}
+                        alt=""
+                        fill
+                        sizes="160px"
+                        className="origin-[50%_18%] scale-[5] object-contain"
+                      />
+                    )}
+                    {soldOut && (
+                      <svg viewBox="0 0 32 32" className="absolute inset-0 h-full w-full" aria-hidden>
+                        <path d="M0 32 32 0" stroke="#fff" strokeWidth="5" />
+                        <path d="M0 32 32 0" stroke="#232120" strokeWidth="2" />
+                      </svg>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </fieldset>
 
-        {/* Antal + köpknapp */}
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <div className="flex items-center rounded-full border border-kol/15">
+        <p className="mt-4 text-bas" role="status">
+          {isSoldOut ? (
+            <span className="font-semibold text-tegel">Slut i lager. Välj en annan färg.</span>
+          ) : (
+            <>
+              <span className="font-semibold">I lager:</span> {selectedColor.stock} nystan. Skickas normalt inom 24 timmar.
+            </>
+          )}
+        </p>
+
+        <div className="mt-4 flex gap-4">
+          <div className="flex h-12 shrink-0 items-center border-2 border-kol">
             <button
+              type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              disabled={isSoldOut}
-              className="flex h-12 w-12 items-center justify-center rounded-full text-lg text-kol transition-colors hover:bg-linne disabled:opacity-40"
+              disabled={isSoldOut || quantity <= 1}
+              className="h-full w-10 text-bas hover:bg-linne disabled:text-sand"
               aria-label="Minska antal"
             >
               −
             </button>
-            <span className="w-10 text-center font-medium text-kol">{quantity}</span>
+            <span className="w-8 text-center text-bas font-semibold tabular-nums" aria-live="polite">
+              {quantity}
+            </span>
             <button
+              type="button"
               onClick={() => setQuantity((q) => Math.min(q + 1, selectedColor.stock))}
               disabled={isSoldOut || quantity >= selectedColor.stock}
-              className="flex h-12 w-12 items-center justify-center rounded-full text-lg text-kol transition-colors hover:bg-linne disabled:opacity-40"
+              className="h-full w-10 text-bas hover:bg-linne disabled:text-sand"
               aria-label="Öka antal"
             >
               +
             </button>
           </div>
           <button
-            onClick={handleAddToCart}
+            type="button"
+            onClick={() => addItem(product.slug, selectedColor.name, quantity)}
             disabled={isSoldOut}
-            className={`flex-1 rounded-full px-8 py-3.5 text-sm font-semibold text-krita transition-all active:scale-[0.98] sm:flex-none sm:px-12 ${
-              isSoldOut
-                ? "cursor-not-allowed bg-mull/40"
-                : justAdded
-                  ? "bg-gran"
-                  : "bg-tegel hover:bg-tegel-dark hover:shadow-lyft"
-            }`}
+            className="knapp flex-1 px-4"
           >
-            {isSoldOut
-              ? "Slut i lager"
-              : justAdded
-                ? "Tillagd i varukorgen ✓"
-                : "Lägg i varukorgen"}
+            {isSoldOut ? "Slut i lager" : "Lägg i varukorgen"}
           </button>
         </div>
 
-        <p className="mt-4 text-sm text-mull">
-          {isSoldOut
-            ? `${selectedColor.name} är slut just nu — välj en annan färg eller kom tillbaka snart.`
-            : `${selectedColor.stock} st i lager · Skickas inom 24 timmar · Fri frakt över 499 kr`}
-        </p>
+        <dl className="mt-6 border-t border-sand text-liten">
+          <div className="flex justify-between gap-4 border-b border-sand py-2">
+            <dt>
+              Frakt till DHL-ombud
+              {settings.freeShippingEnabled && `, fri över ${formatPrice(settings.freeShippingThreshold)}`}
+            </dt>
+            <dd className="font-semibold tabular-nums">{formatPrice(settings.ombudPrice)}</dd>
+          </div>
+          <div className="flex justify-between gap-4 border-b border-sand py-2">
+            <dt>Hämta själv i Vargön</dt>
+            <dd className="font-semibold tabular-nums">{formatPrice(0)}</dd>
+          </div>
+        </dl>
 
-        {/* Beskrivning */}
-        <div className="mt-8 border-t border-kol/10 pt-7">
-          <h2 className="font-display text-lg font-semibold text-kol">Om garnet</h2>
-          <p className="mt-3 leading-relaxed text-mull">{product.description}</p>
-        </div>
+      </div>
 
-        {/* Specifikationer */}
-        <div className="mt-7 rounded-2xl bg-linne/60 p-6">
-          <h2 className="font-display text-lg font-semibold text-kol">
-            Tekniska specifikationer
-          </h2>
-          <dl className="mt-4 divide-y divide-kol/[0.07]">
-            {specs.map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-4 py-2.5 text-sm">
-                <dt className="text-mull">{label}</dt>
-                <dd className="text-right font-medium text-kol">{value}</dd>
-              </div>
-            ))}
-          </dl>
+      {/* --------------------------------------- Beskrivning och fakta -- */}
+      <div className="mt-8 lg:col-span-2 lg:mt-16 lg:grid lg:grid-cols-2 lg:gap-x-16">
+        <div>
+          <h2 className="text-bas font-semibold">Om garnet</h2>
+          <p className="mt-2 text-bas">{product.description}</p>
         </div>
+        <dl className="mt-8 border-t border-sand text-liten lg:mt-0">
+          {specs.map(([label, value]) => (
+            <div key={label} className="grid grid-cols-[1fr_2fr] gap-4 border-b border-sand py-2">
+              <dt className="text-mull">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </div>
   );

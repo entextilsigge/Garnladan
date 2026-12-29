@@ -63,13 +63,13 @@ export const SHIPPING_OPTIONS: {
 }[] = [
   {
     id: "ombud",
-    label: "DHL — ombud",
+    label: "DHL-ombud",
     description: "Leverans till närmaste ombud, 1–3 vardagar",
   },
   {
     id: "ladan",
     label: "Hämta i Vargön",
-    description: "Hämta i vårt lager i Vargön — klar inom 2 timmar",
+    description: "Hämta själv i vårt lager",
   },
 ];
 

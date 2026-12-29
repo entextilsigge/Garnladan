@@ -11,7 +11,7 @@ export default function Newsletter() {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setStatus("error");
-      setErrorMessage("Hmm, det där ser inte ut som en giltig e-postadress.");
+      setErrorMessage("Kontrollera e-postadressen.");
       return;
     }
     setStatus("sending");
@@ -35,54 +35,45 @@ export default function Newsletter() {
   }
 
   return (
-    <section className="knit-texture bg-tegel">
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-20">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-krita/70">
-          Nyhetsbrevet Maskan
-        </p>
-        <h2 className="mt-3 font-display text-3xl font-bold text-krita sm:text-4xl">
-          Först till nya garner, mönster och lad-erbjudanden
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-krita/85">
-          En gång i månaden, alltid med ett gratis mönster. Aldrig spam —
-          vi har bättre saker för oss, som att sticka.
-        </p>
-        {status === "done" ? (
-          <p className="mx-auto mt-8 max-w-md rounded-full bg-krita/15 px-6 py-3.5 text-sm font-medium text-krita">
-            Tack! Kolla din inkorg — första numret är på väg. 🧶
-          </p>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
-          >
-            <label htmlFor="newsletter-email" className="sr-only">
-              E-postadress
-            </label>
-            <input
-              id="newsletter-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setStatus("idle");
-              }}
-              placeholder="din@epost.se"
-              className="flex-1 rounded-full border-0 bg-krita px-5 py-3.5 text-sm text-kol placeholder:text-mull/60 focus:outline-none focus:ring-2 focus:ring-senap"
-            />
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              className="rounded-full bg-kol px-7 py-3.5 text-sm font-semibold text-krita transition-all hover:bg-gran active:scale-95 disabled:opacity-70"
-            >
-              {status === "sending" ? "Skickar…" : "Prenumerera"}
-            </button>
-          </form>
-        )}
-        {status === "error" && (
-          <p className="mt-3 text-sm text-krita/90">{errorMessage}</p>
-        )}
+    <section className="border-t border-sand">
+      <div className="yta grid gap-4 py-8 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16">
+        <div>
+          <h2 className="rubrik">Nyhetsbrev</h2>
+          <p className="mt-2 text-bas">Vi mejlar när det kommer nytt garn.</p>
+        </div>
+        <div>
+          {status === "done" ? (
+            <p className="text-bas font-semibold" role="status">
+              Tack, du är anmäld.
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="flex">
+              <label htmlFor="newsletter-email" className="sr-only">
+                E-postadress
+              </label>
+              <input
+                id="newsletter-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setStatus("idle");
+                }}
+                placeholder="Din e-postadress"
+                className="falt min-w-0 border-r-0"
+              />
+              <button type="submit" disabled={status === "sending"} className="knapp shrink-0">
+                {status === "sending" ? "Skickar" : "Anmäl dig"}
+              </button>
+            </form>
+          )}
+          {status === "error" && (
+            <p className="mt-2 text-liten font-semibold text-tegel" role="alert">
+              {errorMessage}
+            </p>
+          )}
+        </div>
       </div>
     </section>
   );
