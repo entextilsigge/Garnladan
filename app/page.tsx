@@ -33,13 +33,16 @@ const CATEGORY_PHOTO: Record<Category, string> = {
   baby: "cicibebe-dk",
 };
 
+// Garnerna i toppen: avlånga nystan som får plats sida vid sida.
+const HERO_SLUGS = ["papatya-batik", "papatya-ombre", "papatya-joyful", "papatya-supreme-cotton"];
+
 const photoOf = (p: Product) => p.images?.[0]?.url;
 /** En annan färg än den i listan, räknat bakifrån, så att samma foto inte upprepas på sidan. */
 const otherPhotoOf = (p: Product, fromEnd: number) => p.images?.at(-fromEnd)?.url ?? photoOf(p);
 
 function SectionHeading({ title, href, link }: { title: string; href: string; link: string }) {
   return (
-    <div className="mb-4 flex items-end justify-between gap-4 lg:mb-8">
+    <div className="mb-4 flex items-end justify-between gap-4 lg:mb-6">
       <h2 className="rubrik">{title}</h2>
       <Link href={href} className="lank -my-2 shrink-0 py-2 text-bas font-semibold text-tegel">
         {link}
@@ -54,10 +57,7 @@ export default async function HomePage() {
   const lowestPrice = Math.min(...products.map((p) => p.price));
   const colorCount = products.reduce((n, p) => n + p.colorways.filter((c) => c.stock > 0).length, 0);
 
-  // Fyra garner i toppsektionen, blandat enfärgat och flerfärgat.
-  const striped = photographed.filter((p) => !p.isNew && p.categories.includes("randigt"));
-  const plain = photographed.filter((p) => !p.isNew && !p.categories.includes("randigt"));
-  const heroProducts = [striped[0], plain[0], striped[2], plain[1]].filter(Boolean);
+  const heroProducts = HERO_SLUGS.flatMap((slug) => photographed.filter((p) => p.slug === slug));
   const gridProducts = photographed.filter((p) => !p.isNew).slice(0, 8);
   const newProducts = photographed.filter((p) => p.isNew).slice(0, 4);
 
@@ -74,7 +74,7 @@ export default async function HomePage() {
     <>
       {/* ------------------------------------------------- Toppsektion -- */}
       <section className="lada">
-        <div className="yta grid items-center gap-8 pb-4 pt-4 lg:grid-cols-2 lg:pb-0 lg:pt-8">
+        <div className="yta grid items-center gap-8 pt-4 lg:grid-cols-2">
           <div>
             <h1 className="rubrik">Garn från {formatPrice(lowestPrice)} nystanet</h1>
             <p className="mt-2 max-w-[480px] text-bas">
@@ -88,35 +88,41 @@ export default async function HomePage() {
               Se allt garn
             </Link>
           </div>
-          <ul className="hidden grid-cols-4 gap-4 lg:grid">
-            {heroProducts.map((p) => (
-              <li key={p.slug}>
-                <Link
-                  href={`/produkt/${p.slug}`}
-                  aria-label={p.name}
-                  className="block border-2 border-white p-1 transition-colors duration-150 hover:bg-white"
-                >
-                  <span className="relative block aspect-square bg-white">
-                    <Image src={otherPhotoOf(p, 2)!} alt="" fill sizes="136px" priority className="object-contain" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {/* En enda vit yta, så att nystanen står bredvid varandra som på en hylla. */}
+          {heroProducts.length > 0 && (
+            <ul className="hidden grid-flow-col auto-cols-fr bg-white px-4 lg:grid">
+              {heroProducts.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/produkt/${p.slug}`} aria-label={p.name} className="group relative block h-52">
+                    <Image
+                      src={otherPhotoOf(p, 2)!}
+                      alt=""
+                      fill
+                      sizes="208px"
+                      priority
+                      className="object-cover"
+                    />
+                    <span className="absolute inset-x-4 bottom-0 h-1 bg-tegel opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        {/* Sadeltaket, lutning 1:8 som i loggan: vit vindskiva, rött mellanrum, vit yta. */}
-        <div className="overflow-hidden">
-          <svg viewBox="0 0 1280 80" className="block w-full overflow-visible pt-1" aria-hidden>
-            <path d="M0 80 640 0l640 80" fill="none" stroke="#fff" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        {/* Sadeltaket: vit vindskiva, rött mellanrum, vit yta. Samma höjd på alla
+            skärmbredder, så att det inte trycker ner garnet på stora skärmar. */}
+        <div className="relative mt-4 h-8 lg:h-10" aria-hidden>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-6 w-full overflow-visible lg:h-8">
+            <path d="M0 100 50 0l50 100" fill="none" stroke="#fff" strokeWidth="2" vectorEffect="non-scaling-stroke" />
           </svg>
-          <svg viewBox="0 0 1280 80" className="mt-[calc(-6.25vw+8px)] block w-full" aria-hidden>
-            <path d="M0 81V80L640 0l640 80v1Z" fill="#fff" />
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-6 w-full lg:h-8">
+            <path d="M0 100 50 0l50 100Z" fill="#fff" />
           </svg>
         </div>
       </section>
 
       {/* -------------------------------------------------------- Garn -- */}
-      <section className="yta pb-8 pt-4 lg:pb-16 lg:pt-8">
+      <section className="yta pb-8 pt-4 lg:pb-16">
         <SectionHeading title="Garn" href="/produkter" link={`Visa alla ${products.length} sorter`} />
         <ProductGrid products={gridProducts} priority={4} />
       </section>
@@ -131,7 +137,7 @@ export default async function HomePage() {
 
       {/* -------------------------------------------------- Kategorier -- */}
       <section className="yta border-t border-sand py-8 lg:py-16">
-        <h2 className="rubrik mb-4 lg:mb-8">Kategorier</h2>
+        <h2 className="rubrik mb-4 lg:mb-6">Kategorier</h2>
         <ul className="border-t border-sand lg:grid lg:grid-cols-5 lg:gap-8 lg:border-t-0">
           {categories.map(({ cat, photo, count }) => (
             <li key={cat} className="border-b border-sand lg:border-b-0">

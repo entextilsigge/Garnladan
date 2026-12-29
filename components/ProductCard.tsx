@@ -2,15 +2,31 @@ import Image from "next/image";
 import Link from "next/link";
 import FotoSaknas from "@/components/FotoSaknas";
 import { formatPrice } from "@/lib/format";
-import type { Colorway, Product } from "@/lib/products";
+import { colorOfPhoto } from "@/lib/photo-colors";
+import { PHOTO_PALETTE } from "@/lib/photo-palettes";
+import type { Product } from "@/lib/products";
 
-/** Fem prover jämnt fördelade över garnets alla färger. */
-function pickSwatches(colorways: Colorway[], count = 5): Colorway[] {
-  if (colorways.length <= count) return colorways;
-  return Array.from(
-    { length: count },
-    (_, i) => colorways[Math.round((i * (colorways.length - 1)) / (count - 1))]
-  );
+const MAX_SWATCHES = 5;
+
+/**
+ * Färgproverna på kortet, bara färger i lager. Enfärgat garn: fem prover jämnt
+ * fördelade över alla färger. Flerfärgat garn: tre ränder per prov, uppmätta ur
+ * fotona, eftersom en enda färg inte visar hur garnet ser ut.
+ */
+function swatchesOf(product: Product): (readonly string[])[] {
+  const inStock = product.colorways.filter((c) => c.stock > 0);
+  if (product.categories.includes("randigt")) {
+    const palettes = (product.images ?? []).flatMap((image) => {
+      const palette = PHOTO_PALETTE[image.id];
+      const color = colorOfPhoto(product, image);
+      return palette && inStock.some((c) => c.name === color) ? [palette] : [];
+    });
+    if (palettes.length > 0) return palettes.slice(0, MAX_SWATCHES);
+  }
+  if (inStock.length <= MAX_SWATCHES) return inStock.map((c) => [c.hex]);
+  return Array.from({ length: MAX_SWATCHES }, (_, i) => [
+    inStock[Math.round((i * (inStock.length - 1)) / (MAX_SWATCHES - 1))].hex,
+  ]);
 }
 
 export default function ProductCard({
@@ -59,14 +75,15 @@ export default function ProductCard({
           <span className="font-semibold text-kol">Slut i lager</span>
         ) : (
           <>
-            {/* Flerfärgat garn går inte att visa som en enda färg, där räcker fotot. */}
-            {!product.categories.includes("randigt") && (
-              <span className="flex" aria-hidden>
-                {pickSwatches(inStock).map((c) => (
-                  <span key={c.name} className="h-4 w-4" style={{ backgroundColor: c.hex }} />
-                ))}
-              </span>
-            )}
+            <span className="flex gap-1" aria-hidden>
+              {swatchesOf(product).map((colors, i) => (
+                <span key={i} className="flex h-4 w-4">
+                  {colors.map((hex, j) => (
+                    <span key={j} className="flex-1" style={{ backgroundColor: hex }} />
+                  ))}
+                </span>
+              ))}
+            </span>
             <span className="whitespace-nowrap">
               {inStock.length} {inStock.length === 1 ? "färg" : "färger"}
             </span>

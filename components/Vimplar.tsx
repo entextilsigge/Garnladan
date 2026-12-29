@@ -1,8 +1,8 @@
 // Snöre med små svenska vimplar, sist i det röda sidhuvudet. Ren dekoration.
-const SPANN = 192;
-const HÄNG = 8;
-const ANTAL_SPANN = 14;
-const PER_SPANN = 6;
+const SPANN = 320;
+const HÄNG = 12;
+const ANTAL_SPANN = 9; // udda, så att ett spann alltid hänger mitt på sidan
+const PER_SPANN = 4;
 
 const spann = Array.from({ length: ANTAL_SPANN }, (_, i) => i);
 const vimplar = Array.from({ length: PER_SPANN }, (_, i) => {
@@ -16,22 +16,22 @@ const vimplar = Array.from({ length: PER_SPANN }, (_, i) => {
 
 export default function Vimplar() {
   return (
-    <div className="relative h-8 overflow-hidden" aria-hidden>
+    <div className="relative h-12 overflow-hidden" aria-hidden>
       <svg
         width={SPANN * ANTAL_SPANN}
-        height="32"
+        height="48"
         className="absolute left-1/2 top-0 max-w-none -translate-x-1/2"
       >
         <defs>
           <clipPath id="vimpel">
-            <path d="M-8 0H8L0 20Z" />
+            <path d="M-14 0H14L0 32Z" />
           </clipPath>
           <g id="flagga">
             <g clipPath="url(#vimpel)">
-              <path fill="#006AA7" d="M-8 0H8V20H-8Z" />
-              <path fill="#FECC02" d="M-1.5 0h3v20h-3zM-8 5H8V8H-8z" />
+              <path fill="#006AA7" d="M-14 0H14V32H-14Z" />
+              <path fill="#FECC02" d="M-2.5 0h5v32h-5zM-14 7H14V12H-14z" />
             </g>
-            <path d="M-8 0H8L0 20Z" fill="none" stroke="#fff" strokeWidth="1" strokeLinejoin="round" />
+            <path d="M-14 0H14L0 32Z" fill="none" stroke="#fff" strokeWidth="1" strokeLinejoin="round" />
           </g>
         </defs>
         {spann.map((i) => (
