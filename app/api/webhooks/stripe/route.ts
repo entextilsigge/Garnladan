@@ -27,14 +27,9 @@ import { applyPaymentIntentOutcome } from "@/lib/orders";
 // payment_intent.succeeded kunna skicka dubbla bekräftelsemejl. Se
 // lib/data/webhookEventStore.ts.
 //
-// KÄND BEGRÄNSNING: lagret som reserverades vid PaymentIntent-skapande (se
-// app/api/checkout/payment-intent/route.ts) läggs INTE automatiskt tillbaka
-// om betalningen misslyckas här — en PaymentIntent kan få flera
-// betalförsök (kunden provar ett nytt kort efter ett avvisat), så en
-// automatisk återläggning vid payment_intent.payment_failed riskerar att
-// lagret läggs tillbaka en gång för mycket om kunden sedan lyckas på ett
-// senare försök. Hanteras manuellt av admin vid behov (redigera lagersaldo
-// i produktformuläret) tills ett mer robust per-försök-flöde byggs.
+// Lagret läggs INTE tillbaka när ett betalförsök misslyckas: kunden kan prova
+// ett nytt kort på samma betalning. Obetalda köp avbryts i stället efter två
+// timmar, se lib/expire-orders.ts.
 // ---------------------------------------------------------------------------
 
 export async function POST(request: Request) {

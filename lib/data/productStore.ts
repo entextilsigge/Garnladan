@@ -439,30 +439,11 @@ export async function removeProductImage(
  * rad och addera deltat, ingen "räcker lagret"-kontroll relevant här
  * (återläggning kan aldrig göra lagret negativt).
  */
-export async function adjustColorwayStock(slug: string, colorName: string, delta: number): Promise<void> {
-  const client = getSupabaseServiceClient();
-  const { data: product, error: productError } = await client
-    .from("products")
-    .select("id")
-    .eq("slug", slug)
-    .maybeSingle();
-  throwIfSupabaseError(productError);
-  if (!product) return;
-
-  const { data: variant, error: variantError } = await client
-    .from("product_variants")
-    .select("id, stock")
-    .eq("product_id", product.id)
-    .eq("name", colorName)
-    .maybeSingle();
-  throwIfSupabaseError(variantError);
-  if (!variant) return;
-
-  const { error: updateError } = await client
-    .from("product_variants")
-    .update({ stock: variant.stock + delta })
-    .eq("id", variant.id);
-  throwIfSupabaseError(updateError);
+export async function adjustColorwayStock(slug: string, colorName: string, delta: number): Promise<boolean> {
+  // Samma radlåsta funktion som vid köp, med omvänt tecken. Att läsa saldot och
+  // sedan skriva det skulle kunna radera ett köp som sker samtidigt.
+  const result = await reserveStockForItems([{ slug, colorName, quantity: -delta }]);
+  return result.ok;
 }
 
 /**

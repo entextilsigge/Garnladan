@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
 
   const products = await getAllProductsWithCost();
   const productBySlug = new Map(products.map((p) => [p.slug, p]));
-  const allOrders = await getAllOrders();
+  const allOrders = (await getAllOrders()).filter((o) => o.paymentStatus !== "cancelled");
   const orders = allOrders.filter((o) => {
     const t = new Date(o.createdAt).getTime();
     return t >= fromTime && t <= toTime;

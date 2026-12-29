@@ -30,7 +30,7 @@ interface StoredOrder {
   items: { name: string; color: string; quantity: number; price: number }[];
 }
 
-type PaymentStatus = "pending" | "paid" | "failed";
+type PaymentStatus = "pending" | "paid" | "failed" | "cancelled";
 
 const stripeEnabled = Boolean(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
@@ -128,7 +128,7 @@ export default function BekraftelseClient() {
     );
   }
 
-  const isFailed = paymentStatus === "failed";
+  const isFailed = paymentStatus === "failed" || paymentStatus === "cancelled";
   const isPending = paymentStatus === "pending" || (paymentStatus === null && !statusError);
 
   if (isFailed) {

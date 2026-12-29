@@ -28,7 +28,8 @@ export type OrderStatus = "vantar_packning" | "packad" | "skickad";
  * ALDRIG manuellt i admin (utom via en lyckad återbetalning) — Stripe
  * (eller mock-flödet) är alltid sanningskällan.
  */
-export type PaymentStatus = "pending" | "paid" | "failed" | "refunded" | "partially_refunded";
+/** "cancelled" = aldrig betald, avbröts automatiskt och garnet är tillbaka i lager (lib/expire-orders.ts). */
+export type PaymentStatus = "pending" | "paid" | "failed" | "cancelled" | "refunded" | "partially_refunded";
 
 /** En enskild återbetalning mot ordern — flera delåterbetalningar kan förekomma. */
 export interface OrderRefund {
@@ -356,13 +357,53 @@ export async function releaseFraktjaktBookingLock(orderId: string): Promise<void
   throwIfSupabaseError(error);
 }
 
-export async function updatePaymentStatus(id: string, paymentStatus: PaymentStatus): Promise<Order | null> {
-  const { error } = await getSupabaseServiceClient()
+/** Byter betalstatus, men bara om ordern just nu har någon av statusarna i `from`. Annars null. */
+export async function updatePaymentStatus(
+  id: string,
+  paymentStatus: PaymentStatus,
+  from: PaymentStatus[]
+): Promise<Order | null> {
+  const { data, error } = await getSupabaseServiceClient()
     .from("orders")
     .update({ payment_status: paymentStatus })
-    .eq("id", id);
+    .eq("id", id)
+    .in("payment_status", from)
+    .select("id");
   throwIfSupabaseError(error);
+  if (!data?.length) return null;
   return (await getOrderById(id)) ?? null;
+}
+
+/** Obetalda, ohanterade ordrar skapade i intervallet. Äldst först, några åt gången. */
+export async function getExpiredUnpaidOrders(from: string, before: string): Promise<Order[]> {
+  const { data, error } = await getSupabaseServiceClient()
+    .from("orders")
+    .select(ORDER_SELECT)
+    .in("payment_status", ["pending", "failed"])
+    .eq("status", "vantar_packning")
+    .is("fraktjakt_shipment_id", null)
+    .not("payment_intent_id", "is", null)
+    .gte("created_at", from)
+    .lt("created_at", before)
+    .order("created_at", { ascending: true })
+    .limit(20);
+  throwIfSupabaseError(error);
+  return (data as unknown as OrderRow[]).map(rowToOrder);
+}
+
+/** Markerar en obetald order som avbruten. Returnerar true för exakt en anropare per order. */
+export async function claimOrderForCancellation(order: Order): Promise<boolean> {
+  const { data, error } = await getSupabaseServiceClient()
+    .from("orders")
+    .update({
+      payment_status: "cancelled",
+      restocked_item_keys: order.items.map((item) => `${item.slug}::${item.colorName}`),
+    })
+    .eq("id", order.id)
+    .in("payment_status", ["pending", "failed"])
+    .select("id");
+  throwIfSupabaseError(error);
+  return Boolean(data?.length);
 }
 
 /** Ersätter den generiska "stripe"-etiketten med den faktiska betalmetoden (t.ex. "card", "klarna"). */

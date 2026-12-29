@@ -67,6 +67,9 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   if (!order) {
     return NextResponse.json({ error: "Ordern hittades inte." }, { status: 404 });
   }
+  if (order.paymentStatus === "cancelled") {
+    return NextResponse.json({ error: "Köpet är avbrutet och inte betalt. Skicka inget på den här ordern." }, { status: 400 });
+  }
   if (order.shippingMethod === "ladan") {
     return NextResponse.json(
       { error: "\"Hämta i Vargön\" har ingen frakt att boka — det finns bara en lokal upphämtning." },

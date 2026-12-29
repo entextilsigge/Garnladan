@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
 
   const [products, orders, campaigns] = await Promise.all([
     getAllProductsWithCost(),
-    getAllOrders(),
+    getAllOrders().then((all) => all.filter((o) => o.paymentStatus !== "cancelled")),
     getAllCampaigns(),
   ]);
   const result = computeAnalytics({

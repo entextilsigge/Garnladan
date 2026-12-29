@@ -25,6 +25,7 @@ const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   pending: "Väntar betalning",
   paid: "Betald",
   failed: "Betalning misslyckades",
+  cancelled: "Avbruten, ej betald",
   refunded: "Återbetald",
   partially_refunded: "Delvis återbetald",
 };
@@ -33,6 +34,7 @@ const PAYMENT_STATUS_STYLES: Record<PaymentStatus, string> = {
   pending: "bg-senap/15 text-senap-dark",
   paid: "bg-gran/10 text-gran",
   failed: "bg-tegel/10 text-tegel",
+  cancelled: "bg-kol/10 text-kol",
   refunded: "bg-kol/10 text-kol",
   partially_refunded: "bg-senap/15 text-senap-dark",
 };
@@ -47,6 +49,10 @@ function isStalePending(order: Order): boolean {
   if ((order.paymentStatus ?? "paid") !== "pending") return false;
   return Date.now() - new Date(order.createdAt).getTime() > STALE_PENDING_MS;
 }
+
+/** Avbrutna köp ska inte packas. De visas bara under "Alla". */
+const hasStatus = (order: Order, status: OrderStatus) =>
+  order.status === status && order.paymentStatus !== "cancelled";
 
 export default function OrdersPanel({
   initialOrders,
@@ -70,7 +76,7 @@ export default function OrdersPanel({
 
   const filtered = useMemo(() => {
     let list = orders;
-    if (statusFilter !== "alla") list = list.filter((o) => o.status === statusFilter);
+    if (statusFilter !== "alla") list = list.filter((o) => hasStatus(o, statusFilter));
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       list = list.filter(
@@ -130,7 +136,7 @@ export default function OrdersPanel({
     await patchOrder(order, { trackingNumber: tracking });
   }
 
-  const countFor = (status: OrderStatus) => orders.filter((o) => o.status === status).length;
+  const countFor = (status: OrderStatus) => orders.filter((o) => hasStatus(o, status)).length;
   const detailOrder = orders.find((o) => o.id === detailOrderId) ?? null;
 
   return (
@@ -145,7 +151,7 @@ export default function OrdersPanel({
         {[
           ["Beställningar", String(orders.length)],
           ["Väntar packning", String(countFor("vantar_packning"))],
-          ["Omsättning", formatPrice(orders.reduce((s, o) => s + o.total, 0))],
+          ["Omsättning", formatPrice(orders.reduce((s, o) => (o.paymentStatus === "cancelled" ? s : s + o.total), 0))],
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-white/70 px-5 py-4 ring-1 ring-kol/5">
             <p className="text-xs font-medium uppercase tracking-wider text-mull">{label}</p>

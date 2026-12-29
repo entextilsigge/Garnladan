@@ -62,8 +62,11 @@ export async function createOrderFromSession(
  * reconcile/route.ts) på en order — delad så båda vägarna garanterat
  * hanterar samma order likadant, oavsett vilken som kommer fram först.
  *
- * Idempotent by design: gör INGENTING om ordern redan lämnat "pending"
- * (t.ex. redan flippad av webhooken, eller redan återbetald). Det är detta
+ * En order som blivit "failed" kan fortfarande bli "paid": kunden får prova ett
+ * nytt kort på samma betalning efter ett nekat.
+ *
+ * Idempotent by design: gör INGENTING om ordern redan är betald, avbruten
+ * eller återbetald. Det är detta
  * — inte ett låst state — som gör det säkert att låta webhooken och en
  * manuell avstämning racea mot varandra: vem som än kommer fram först
  * "vinner", och den andra blir ett no-op istället för att skicka ett
@@ -74,13 +77,8 @@ export async function applyPaymentIntentOutcome(
   outcome: "paid" | "failed",
   paymentIntentId: string
 ): Promise<{ changed: boolean; order: Order | null }> {
-  const current = await getOrderById(orderId);
-  if (!current || current.paymentStatus !== "pending") {
-    return { changed: false, order: current ?? null };
-  }
-
-  const updated = await updatePaymentStatus(orderId, outcome);
-  if (!updated) return { changed: false, order: null };
+  const updated = await updatePaymentStatus(orderId, outcome, outcome === "paid" ? ["pending", "failed"] : ["pending"]);
+  if (!updated) return { changed: false, order: (await getOrderById(orderId)) ?? null };
 
   if (outcome === "paid") {
     const method = await resolveActualPaymentMethod(paymentIntentId);

@@ -9,6 +9,7 @@ import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { CartProvider } from "@/lib/cart";
 import { SettingsProvider } from "@/lib/settings";
 import { SITE_URL } from "@/lib/seo";
+import { scheduleUnpaidOrderCleanup } from "@/lib/expire-orders";
 import "./globals.css";
 
 // Barlow Condensed: kraftigt och rakt, som en butiksskylt.
@@ -64,6 +65,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  scheduleUnpaidOrderCleanup();
   return (
     <html
       lang="sv"
