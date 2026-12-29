@@ -162,7 +162,7 @@ export default async function HomePage() {
       </section>
 
       {/* ------------------------------------------------------ Om oss -- */}
-      <section id="om-oss" className="bg-linne">
+      <section id="om-oss" className="scroll-mt-12 bg-linne">
         <div className="yta grid gap-8 py-8 lg:grid-cols-2 lg:gap-16 lg:py-16">
           <div>
             <h2 className="rubrik">Om oss</h2>
@@ -188,8 +188,14 @@ export default async function HomePage() {
               Öppettider och adresser på tygladan.se
             </a>
           </div>
-          <div className="aspect-[4/3] border border-sand bg-white lg:aspect-auto">
-            <FotoSaknas text="Foto saknas: Tygladan i Vänersborg, utifrån" className="bg-white" />
+          <div className="relative aspect-[3/2] lg:aspect-auto">
+            <Image
+              src="/butiker/tygladan.jpg"
+              alt="Tygladans röda hus med vita foder och skylten Tygladan på gaveln"
+              fill
+              sizes="(min-width: 1024px) 576px, 100vw"
+              className="object-cover"
+            />
           </div>
         </div>
       </section>
