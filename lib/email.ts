@@ -17,12 +17,10 @@ import { COMPANY_INFO } from "@/lib/company-info";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
-// OBS: detta URL-format kunde inte slutgiltigt bekräftas mot PostNords
-// live-spårningstjänst i den här sessionen (deras publika spårningssida är
-// en JS-app som inte gick att inspektera direkt) — verifiera med ett
-// riktigt spårningsnummer innan skarp lansering.
+// Länkformatet är kontrollerat mot DHL:s spårningssida (numret fylls i),
+// men inte med ett riktigt spårningsnummer — verifiera med testordern.
 function buildTrackingUrl(trackingNumber: string): string {
-  return `https://tracking.postnord.com/se/?id=${encodeURIComponent(trackingNumber)}`;
+  return `https://www.dhl.com/se-sv/home/tracking.html?tracking-id=${encodeURIComponent(trackingNumber)}&submit=1`;
 }
 
 async function sendEmail(to: string, subject: string, html: string): Promise<void> {
@@ -107,10 +105,10 @@ function buildShippingEmailHtml(order: Order, trackingNumber: string): string {
   return `
     <div style="font-family:sans-serif;color:#241C14">
       <h1 style="font-size:20px">Din beställning ${order.id} är på väg!</h1>
-      <p>Hej ${escapeHtml(order.customer.firstName)}, din beställning har lämnat ladan och är skickad med PostNord.</p>
+      <p>Hej ${escapeHtml(order.customer.firstName)}, din beställning har lämnat ladan och är skickad med DHL.</p>
       <p style="margin-top:16px">
         Spårningsnummer: <strong>${escapeHtml(trackingNumber)}</strong><br />
-        <a href="${trackingUrl}" style="color:#A64B33">Följ paketet hos PostNord</a>
+        <a href="${trackingUrl}" style="color:#A64B33">Följ paketet hos DHL</a>
       </p>
       <p style="margin-top:20px;font-size:13px">
         Ångrat dig? Du har 14 dagars ångerrätt —

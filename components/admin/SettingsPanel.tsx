@@ -88,7 +88,7 @@ export default function SettingsPanel({
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="ombudPrice" className="mb-1.5 block text-sm font-medium text-kol">
-                PostNord — ombud (kr)
+                DHL — ombud (kr)
               </label>
               <input
                 id="ombudPrice"
@@ -98,22 +98,6 @@ export default function SettingsPanel({
                 value={draft.ombudPrice}
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, ombudPrice: Number(e.target.value) }))
-                }
-                className="w-full rounded-xl border border-kol/15 bg-white px-4 py-2.5 text-sm text-kol focus:border-tegel focus:outline-none focus:ring-2 focus:ring-tegel/25"
-              />
-            </div>
-            <div>
-              <label htmlFor="hemPrice" className="mb-1.5 block text-sm font-medium text-kol">
-                Hemleverans (kr)
-              </label>
-              <input
-                id="hemPrice"
-                type="number"
-                min={0}
-                step={1}
-                value={draft.hemPrice}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, hemPrice: Number(e.target.value) }))
                 }
                 className="w-full rounded-xl border border-kol/15 bg-white px-4 py-2.5 text-sm text-kol focus:border-tegel focus:outline-none focus:ring-2 focus:ring-tegel/25"
               />
@@ -173,12 +157,12 @@ export default function SettingsPanel({
             <code className="rounded bg-linne px-1 py-0.5 text-xs">
               https://api.fraktjakt.se/shipping_products/xml_list
             </code>{" "}
-            med ditt Consignor-id/nyckel och leta upp PostNords tjänster.
+            med ditt Consignor-id/nyckel och leta upp DHL:s Service Point.
           </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="fraktjaktOmbud" className="mb-1.5 block text-sm font-medium text-kol">
-                shipping_product_id — PostNord ombud
+                shipping_product_id — DHL ombud
               </label>
               <input
                 id="fraktjaktOmbud"
@@ -190,25 +174,6 @@ export default function SettingsPanel({
                   setDraft((prev) => ({
                     ...prev,
                     fraktjaktOmbudProductId: e.target.value === "" ? null : Number(e.target.value),
-                  }))
-                }
-                className="w-full rounded-xl border border-kol/15 bg-white px-4 py-2.5 text-sm text-kol focus:border-tegel focus:outline-none focus:ring-2 focus:ring-tegel/25"
-              />
-            </div>
-            <div>
-              <label htmlFor="fraktjaktHem" className="mb-1.5 block text-sm font-medium text-kol">
-                shipping_product_id — PostNord hemleverans
-              </label>
-              <input
-                id="fraktjaktHem"
-                type="number"
-                min={1}
-                placeholder="Ej ifyllt"
-                value={draft.fraktjaktHemProductId ?? ""}
-                onChange={(e) =>
-                  setDraft((prev) => ({
-                    ...prev,
-                    fraktjaktHemProductId: e.target.value === "" ? null : Number(e.target.value),
                   }))
                 }
                 className="w-full rounded-xl border border-kol/15 bg-white px-4 py-2.5 text-sm text-kol focus:border-tegel focus:outline-none focus:ring-2 focus:ring-tegel/25"
@@ -305,22 +270,6 @@ export default function SettingsPanel({
                   value={draft.fraktjaktEstimatedCostOmbud}
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, fraktjaktEstimatedCostOmbud: Number(e.target.value) }))
-                  }
-                  className="w-full rounded-xl border border-kol/15 bg-white px-4 py-2.5 text-sm text-kol focus:border-tegel focus:outline-none focus:ring-2 focus:ring-tegel/25"
-                />
-              </div>
-              <div>
-                <label htmlFor="fraktjaktEstimatedCostHem" className="mb-1.5 block text-sm font-medium text-kol">
-                  Uppskattad kostnad — hemleverans (kr)
-                </label>
-                <input
-                  id="fraktjaktEstimatedCostHem"
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={draft.fraktjaktEstimatedCostHem}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, fraktjaktEstimatedCostHem: Number(e.target.value) }))
                   }
                   className="w-full rounded-xl border border-kol/15 bg-white px-4 py-2.5 text-sm text-kol focus:border-tegel focus:outline-none focus:ring-2 focus:ring-tegel/25"
                 />

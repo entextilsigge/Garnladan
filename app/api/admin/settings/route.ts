@@ -6,7 +6,7 @@ function validateSettingsInput(body: unknown): string | null {
   if (!body || typeof body !== "object") return "Ogiltig data.";
   const input = body as Record<string, unknown>;
   if ("ombudPrice" in input && (typeof input.ombudPrice !== "number" || input.ombudPrice < 0)) {
-    return "Ogiltigt pris för PostNord — ombud.";
+    return "Ogiltigt pris för DHL — ombud.";
   }
   if ("hemPrice" in input && (typeof input.hemPrice !== "number" || input.hemPrice < 0)) {
     return "Ogiltigt pris för hemleverans.";

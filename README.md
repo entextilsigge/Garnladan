@@ -416,9 +416,8 @@ för hela integrationen.
 - **"Skapa fraktsedel"** — bokar en sändning hos Fraktjakt (Shipment API)
   med kundens adress, vikten uträknad från beställda produkters `grams`-fält
   (se nedan) och rätt frakttjänst utifrån vad kunden valde i kassan:
-  - `"PostNord — ombud"` → bokas mot det `shipping_product_id` som är
+  - `"DHL — ombud"` → bokas mot det `shipping_product_id` som är
     ifyllt för ombud under Inställningar → Fraktjakt.
-  - `"Hemleverans"` → bokas mot motsvarande id för hemleverans.
   - `"Hämta i Vargön"` → knappen visas inte alls — det finns ingen frakt
     att boka, bara en lokal upphämtning.
 
@@ -443,7 +442,7 @@ för hela integrationen.
 - Att klicka "Skapa fraktsedel" ändrar **aldrig** automatiskt orderstatus
   till "Skickad" — det är fortfarande ett separat, medvetet klick
   ("Markera som skickad") som personalen gör efter att paketet faktiskt
-  lämnats till PostNord. Spårningsnumret är dock redan ifyllt då, så det
+  lämnats till DHL. Spårningsnumret är dock redan ifyllt då, så det
   bara bekräftas istället för att skrivas in manuellt.
 
 **Ny packrutin för personalen** (ersätter den tidigare PDF-checklistan —
@@ -452,7 +451,7 @@ för hela integrationen.
 2. Klicka "Skapa fraktsedel" (om inte "Hämta i Vargön").
 3. Skriv ut fraktsedeln + packsedeln i samma vy ("Skriv ut båda").
 4. Packa, klistra fraktsedeln på paketet, lägg packsedeln i.
-5. Lämna till PostNord.
+5. Lämna till DHL.
 6. Klicka "Markera som skickad" (spårningsnumret är redan ifyllt).
 
 **Konfiguration (Sigge, engångsjobb):**
@@ -476,11 +475,10 @@ för hela integrationen.
    använder kontots förvalda paketmall för själva måtten. Utan ett
    konfigurerat Standardpaket misslyckas fraktsökningen (Fraktjakts egen
    dokumentation).
-5. Hämta **shipping_product_id** för PostNords ombud- respektive
-   hemleveranstjänst genom att öppna
+5. Hämta **shipping_product_id** för DHL:s Service Point genom att öppna
    `https://api.fraktjakt.se/shipping_products/xml_list?consignor_id=DITT_ID&consignor_key=DIN_NYCKEL`
    i webbläsaren (kontospecifikt, går inte att hårdkoda) och fylla i
-   respektive id under **Inställningar → Fraktjakt** i admin.
+   id:t under **Inställningar → Fraktjakt** i admin.
 
 **Dokumenterat antagande — paketvikt:** vikten som skickas till Fraktjakt
 räknas ut från varje beställd produkts `grams`-fält (vikt per
@@ -523,7 +521,7 @@ uppskattat saldo = "senast påfyllt till"-belopp − summan av alla bokade
 Schablonkostnaden är **inte** Fraktjakts faktiska debiterade belopp (det
 returneras inte av Shipment- eller Track & Trace-API:erna som används för
 bokning/spårning) utan två admin-inmatade värden — "Uppskattad kostnad —
-ombud/hemleverans" under Inställningar → Fraktjakt → Saldovarning, satta
+ombud" under Inställningar → Fraktjakt → Saldovarning, satta
 till samma belopp som kassans flat rate-priser som ett rimligt
 startvärde. Justera dem mot vad Fraktjakt faktiskt fakturerar er över
 tid för en mer träffsäker varning.

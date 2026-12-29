@@ -56,8 +56,7 @@ export default function VillkorPage() {
           beror på valt leveranssätt:
         </p>
         <ul className="ml-5 list-disc space-y-1.5 text-mull marker:text-tegel">
-          <li>PostNord — ombud: 1–3 vardagar efter att paketet lämnat oss.</li>
-          <li>Hemleverans: 1–2 vardagar efter att paketet lämnat oss.</li>
+          <li>DHL — ombud: 1–3 vardagar efter att paketet lämnat oss.</li>
           <li>Hämta i Vargön: klart för avhämtning inom 2 timmar.</li>
         </ul>
         <p className="text-mull leading-relaxed">

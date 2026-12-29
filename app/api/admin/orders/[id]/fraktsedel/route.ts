@@ -19,7 +19,7 @@ import { logError } from "@/lib/data/errorLogStore";
 
 // ---------------------------------------------------------------------------
 // "Skapa fraktsedel" (uppdrag 15) — bokar en sändning hos Fraktjakt för
-// ordrar med "PostNord — ombud" eller "PostNord — hemleverans", och
+// ordrar med "DHL — ombud", och
 // hämtar sedan den utskrivbara etikett-PDF:en. "Hämta i Vargön"-ordrar
 // har ingen frakt att boka och avvisas medvetet (400) — UI:t ska aldrig
 // visa knappen alls för såna ordrar, men routen skyddar även direkta

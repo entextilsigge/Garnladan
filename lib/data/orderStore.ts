@@ -16,7 +16,7 @@ import { getSupabaseServiceClient, throwIfSupabaseError } from "@/lib/supabase";
  * automatiskt när admin skapar en fraktsedel via Fraktjakt (uppdrag 15,
  * se lib/fraktjakt.ts) — statusbytet till "skickad" görs ändå alltid som
  * ett separat, medvetet klick av personalen efter att paketet faktiskt
- * lämnats till PostNord.
+ * lämnats till fraktbolaget.
  */
 export type OrderStatus = "vantar_packning" | "packad" | "skickad";
 

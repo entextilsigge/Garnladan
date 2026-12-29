@@ -52,8 +52,10 @@ export interface PaymentConfirmation {
 // Metadata (id/etikett/beskrivning) för leveransmetoderna — statiskt, ändras
 // inte i admin. Själva PRISET för "ombud"/"hem" är ett admin-redigerbart
 // flatrate (se ShippingSettings nedan); "ladan" (hämta i butiken) är alltid
-// gratis. Ingen live-beräkning mot PostNords API — bara ett enkelt,
+// gratis. Ingen live-beräkning mot fraktbolagets API — bara ett enkelt,
 // utbytbart fast pris, se resolveShippingPrice.
+// Hemleverans ("hem") erbjuds inte just nu (för dyrt att köpa in), men
+// typen och inställningarna finns kvar så att den går att lägga till igen.
 export const SHIPPING_OPTIONS: {
   id: ShippingDetails["shippingMethod"];
   label: string;
@@ -61,13 +63,8 @@ export const SHIPPING_OPTIONS: {
 }[] = [
   {
     id: "ombud",
-    label: "PostNord — ombud",
+    label: "DHL — ombud",
     description: "Leverans till närmaste ombud, 1–3 vardagar",
-  },
-  {
-    id: "hem",
-    label: "Hemleverans",
-    description: "Leverans till dörren kvällstid, 1–2 vardagar",
   },
   {
     id: "ladan",
@@ -82,7 +79,7 @@ export const SHIPPING_OPTIONS: {
  * GET /api/settings (se lib/settings.tsx).
  */
 export interface ShippingSettings {
-  /** Flatrate-pris i kr för "PostNord — ombud". */
+  /** Flatrate-pris i kr för "DHL — ombud". */
   ombudPrice: number;
   /** Flatrate-pris i kr för "Hemleverans". */
   hemPrice: number;

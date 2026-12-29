@@ -4,8 +4,7 @@ import { getProductBySlug } from "@/lib/data/productStore";
 
 // ---------------------------------------------------------------------------
 // Fraktjakt-integration (uppdrag 15) — bokar fraktsedlar (Shipment API) och
-// hämtar spårningsnummer/etikett-PDF för ordrar med "PostNord — ombud"
-// eller "PostNord — hemleverans".
+// hämtar spårningsnummer/etikett-PDF för ordrar med "DHL — ombud".
 //
 // Så länge FRAKTJAKT_CONSIGNOR_ID/FRAKTJAKT_CONSIGNOR_KEY saknas i miljön
 // är isFraktjaktConfigured() false och adminvyn visar knapparna som
@@ -29,12 +28,11 @@ import { getProductBySlug } from "@/lib/data/productStore";
 //      använder kontots förvalda paketmall för måtten. Utan ett konfigurerat
 //      Standardpaket misslyckas fraktsökningen (enligt Fraktjakts egen
 //      dokumentation).
-//   5. shipping_product_id för "PostNord — ombud" respektive "PostNord —
-//      hemleverans" är kontospecifika — hämtas genom att öppna
+//   5. shipping_product_id för "DHL — ombud" är kontospecifikt — hämtas
+//      genom att öppna
 //      https://api.fraktjakt.se/shipping_products/xml_list?consignor_id=DITT_ID&consignor_key=DIN_NYCKEL
-//      i webbläsaren och leta upp rätt <shipping-product><id> för PostNords
-//      tjänster (shipper-id 1 = PostNord). Fylls sedan i under
-//      Inställningar → Fraktjakt i admin.
+//      i webbläsaren och leta upp rätt <shipping-product><id> för DHL:s
+//      Service Point. Fylls sedan i under Inställningar → Fraktjakt i admin.
 // ---------------------------------------------------------------------------
 
 const FRAKTJAKT_API_BASE = "https://api.fraktjakt.se";
@@ -45,7 +43,10 @@ const FRAKTJAKT_API_VERSION = "4.10.0";
 // ett vanligt garnnystan väger typiskt 50–100 g. Dokumenterat antagande,
 // se uppdrag 15.
 const FALLBACK_ITEM_WEIGHT_GRAMS = 100;
-const MIN_PARCEL_WEIGHT_KG = 0.05;
+// Lägre vikt än så gav i Fraktjakts prissökning (2026-12-29) betydligt färre
+// och dyrare tjänster — DHL Service Point saknades vid 0,1 kg men fanns vid
+// 1 kg.
+const MIN_PARCEL_WEIGHT_KG = 1;
 
 export function isFraktjaktConfigured(): boolean {
   return Boolean(
