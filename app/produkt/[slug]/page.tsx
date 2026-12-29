@@ -16,7 +16,8 @@ export async function generateMetadata(
   const params = await props.params;
   const product = await getProductBySlug(params.slug);
   if (!product) return { title: "Produkten hittades inte" };
-  const title = `${product.name} — ${CATEGORY_LABELS[product.category]}`;
+  const mainCategory = product.categories[0];
+  const title = mainCategory ? `${product.name} — ${CATEGORY_LABELS[mainCategory]}` : product.name;
   const description = `${product.tagline}. ${product.composition}, ${product.meterage} m / ${product.grams} g, rek. sticka ${product.needleSize}. Köp hos Garnladan — fri frakt över 499 kr.`;
   return {
     title,
@@ -58,15 +59,19 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
             </Link>
           </li>
           <li aria-hidden>·</li>
-          <li>
-            <Link
-              href={`/produkter?kategori=${product.category}`}
-              className="transition-colors hover:text-tegel"
-            >
-              {CATEGORY_LABELS[product.category]}
-            </Link>
-          </li>
-          <li aria-hidden>·</li>
+          {product.categories[0] && (
+            <>
+              <li>
+                <Link
+                  href={`/produkter?kategori=${product.categories[0]}`}
+                  className="transition-colors hover:text-tegel"
+                >
+                  {CATEGORY_LABELS[product.categories[0]]}
+                </Link>
+              </li>
+              <li aria-hidden>·</li>
+            </>
+          )}
           <li className="font-medium text-kol">{product.name}</li>
         </ol>
       </nav>

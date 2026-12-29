@@ -5,6 +5,7 @@ import ProductCard from "@/components/ProductCard";
 import YarnImage from "@/components/YarnImage";
 import { getAllProducts, getNewProducts } from "@/lib/data/productStore";
 import {
+  ACTIVE_CATEGORIES,
   CATEGORY_DESCRIPTIONS,
   CATEGORY_LABELS,
   type Category,
@@ -23,13 +24,12 @@ const HERO_SKEINS: { colorIndex: number; className: string }[] = [
   { colorIndex: 2, className: "translate-y-12 rotate-[7deg]" },
 ];
 
-const CATEGORIES: Category[] = ["ull", "bomull", "blandgarn", "premium"];
-
 const CATEGORY_TINTS: Record<Category, string> = {
-  ull: "bg-tegel/[0.07]",
+  randigt: "bg-tegel/[0.07]",
   bomull: "bg-senap/[0.09]",
-  blandgarn: "bg-gran/[0.07]",
-  premium: "bg-cognac/[0.09]",
+  ullblandning: "bg-gran/[0.07]",
+  akryl: "bg-cognac/[0.09]",
+  baby: "bg-sand/30",
 };
 
 export default async function HomePage() {
@@ -41,9 +41,14 @@ export default async function HomePage() {
     .filter((p) => p.colorways.length > 0);
   const heroProducts = byPopularity.slice(0, HERO_SKEINS.length);
   // Tomma kategorier visas inte.
-  const categories = CATEGORIES.flatMap((cat) => {
-    const product = byPopularity.find((p) => p.category === cat);
-    return product ? [{ cat, product }] : [];
+  // Varsin bild per kategori så långt det går.
+  const shown = new Set<string>();
+  const categories = ACTIVE_CATEGORIES.flatMap((cat) => {
+    const inCategory = byPopularity.filter((p) => p.categories.includes(cat));
+    const product = inCategory.find((p) => !shown.has(p.slug)) ?? inCategory[0];
+    if (!product) return [];
+    shown.add(product.slug);
+    return [{ cat, product }];
   });
 
   return (
@@ -63,7 +68,7 @@ export default async function HomePage() {
               dina händer.
             </h1>
             <p className="mt-6 max-w-md text-[17px] leading-relaxed text-mull">
-              Svensk ull, ekologisk bomull och en och annan härva ren lyx.
+              Bomull, ullblandningar och massor av färg.
               Vi väljer varje kvalitet för hand — så att det du stickar
               blir något att ärva.
             </p>
@@ -74,14 +79,6 @@ export default async function HomePage() {
               >
                 Utforska sortimentet
               </Link>
-              {categories.some((c) => c.cat === "premium") && (
-                <Link
-                  href="/produkter?kategori=premium"
-                  className="rounded-full border border-kol/20 bg-krita/60 px-8 py-4 text-sm font-semibold text-kol transition-all hover:border-tegel hover:text-tegel active:scale-95"
-                >
-                  Upptäck premium
-                </Link>
-              )}
             </div>
           </div>
           <div className="relative mx-auto grid w-full max-w-lg grid-cols-4 gap-3 lg:max-w-none">
@@ -127,7 +124,7 @@ export default async function HomePage() {
             Visa allt garn →
           </Link>
         </div>
-        <div className={`mt-8 grid gap-4 sm:grid-cols-2 ${categories.length > 2 ? "lg:grid-cols-4" : ""}`}>
+        <div className={`mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3`}>
           {categories.map(({ cat, product }) => {
             const colorway = product.colorways[0];
             return (

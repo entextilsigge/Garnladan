@@ -6,13 +6,11 @@ import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { useSettings } from "@/lib/settings";
 import { formatPrice } from "@/lib/format";
+import { ACTIVE_CATEGORIES, CATEGORY_LABELS } from "@/lib/products";
 
 const NAV_LINKS = [
   { href: "/produkter", label: "Allt garn" },
-  { href: "/produkter?kategori=ull", label: "Ullgarn" },
-  { href: "/produkter?kategori=bomull", label: "Bomullsgarn" },
-  { href: "/produkter?kategori=blandgarn", label: "Bland & syntet" },
-  { href: "/produkter?kategori=premium", label: "Premium" },
+  ...ACTIVE_CATEGORIES.map((c) => ({ href: `/produkter?kategori=${c}`, label: CATEGORY_LABELS[c] })),
 ];
 
 export default function Header() {

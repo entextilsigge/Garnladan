@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import ProductForm from "@/components/admin/ProductForm";
 import { formatPrice } from "@/lib/format";
-import { CATEGORY_LABELS, WEIGHT_LABELS, type Category, type Product } from "@/lib/products";
+import { ACTIVE_CATEGORIES, CATEGORY_LABELS, WEIGHT_LABELS, type Category, type Product } from "@/lib/products";
 
 export default function ProductsPanel({ initialProducts }: { initialProducts: Product[] }) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -15,7 +15,7 @@ export default function ProductsPanel({ initialProducts }: { initialProducts: Pr
 
   const filtered = useMemo(() => {
     let list = products;
-    if (categoryFilter !== "alla") list = list.filter((p) => p.category === categoryFilter);
+    if (categoryFilter !== "alla") list = list.filter((p) => p.categories.includes(categoryFilter));
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       list = list.filter((p) => p.name.toLowerCase().includes(q) || p.slug.includes(q));
@@ -88,7 +88,7 @@ export default function ProductsPanel({ initialProducts }: { initialProducts: Pr
           className="rounded-full border border-kol/15 bg-white px-4 py-2.5 text-sm font-medium text-kol focus:outline-none focus:ring-2 focus:ring-tegel/25"
         >
           <option value="alla">Alla kategorier</option>
-          {(Object.keys(CATEGORY_LABELS) as Category[]).map((c) => (
+          {ACTIVE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
             </option>
@@ -125,7 +125,7 @@ export default function ProductsPanel({ initialProducts }: { initialProducts: Pr
                     <p className="font-medium text-kol">{p.name}</p>
                     <p className="font-mono text-xs text-mull">{p.slug}</p>
                   </td>
-                  <td className="px-5 py-3.5 text-mull">{CATEGORY_LABELS[p.category]}</td>
+                  <td className="px-5 py-3.5 text-mull">{p.categories.map((c) => CATEGORY_LABELS[c]).join(", ")}</td>
                   <td className="px-5 py-3.5 text-mull">{WEIGHT_LABELS[p.weightClass]}</td>
                   <td className="px-5 py-3.5">
                     <div className="flex flex-wrap gap-1.5">

@@ -346,7 +346,7 @@ function eachLineMargin(orders: Order[], productBySlug: Map<string, Product>): L
       lines.push({
         slug: item.slug,
         name: item.name,
-        category: product.category,
+        category: product.categories[0] ?? "övrigt",
         quantity: item.quantity,
         revenue,
         margin,

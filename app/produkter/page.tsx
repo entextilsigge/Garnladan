@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import ProductListing from "@/components/ProductListing";
 import { getAllProducts } from "@/lib/data/productStore";
-import { CATEGORY_LABELS, type Category } from "@/lib/products";
+import { ACTIVE_CATEGORIES, CATEGORY_LABELS, type Category } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Allt garn — sortiment",
   description:
-    "Utforska hela Garnladans sortiment: svensk ull, ekologisk bomull, sockgarn och exklusiva kvaliteter som mohair och kashmir. Filtrera på material, tjocklek och färg.",
+    "Utforska hela Garnladans sortiment: randigt, bomull och bambu, ullblandningar, akryl och babygarn. Filtrera på material, tjocklek och färg.",
   // Sidan kan nås med filter-/sorterings-querysträngar (?kategori=…&sort=…)
   // — canonical pekar alltid på bas-URL:en så de inte räknas som separat
   // innehåll.
   alternates: { canonical: "/produkter" },
 };
 
-const VALID_CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[];
+const VALID_CATEGORIES = ACTIVE_CATEGORIES;
 const VALID_SORTS = ["popularitet", "nyheter", "pris-stigande", "pris-fallande"] as const;
 
 export default async function ProductsPage(

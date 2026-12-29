@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import ProductCard from "@/components/ProductCard";
 import {
+  ACTIVE_CATEGORIES,
   CATEGORY_LABELS,
   COLOR_GROUP_SWATCHES,
   FIBER_LABELS,
@@ -36,7 +37,7 @@ const MATERIAL_FILTERS: { label: string; fibers: Fiber[] }[] = [
 
 const WEIGHTS: WeightClass[] = ["lace", "fingering", "sport", "dk", "aran", "chunky"];
 const COLOR_GROUPS = Object.keys(COLOR_GROUP_SWATCHES) as ColorGroup[];
-const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[];
+const CATEGORIES = ACTIVE_CATEGORIES;
 
 function sortProducts(products: Product[], sort: SortKey): Product[] {
   const list = [...products];
@@ -70,12 +71,18 @@ export default function ProductListing({
   const [sort, setSort] = useState<SortKey>(initialSort ?? "popularitet");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  // Visa bara filterval som faktiskt ger träff i sortimentet.
+  const materialFilters = MATERIAL_FILTERS.filter((m) =>
+    products.some((p) => p.fibers.some((f) => m.fibers.includes(f)))
+  );
+  const weightFilters = WEIGHTS.filter((w) => products.some((p) => p.weightClass === w));
+
   const toggle = <T,>(list: T[], value: T): T[] =>
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
   const filtered = useMemo(() => {
     let result = products;
-    if (category) result = result.filter((p) => p.category === category);
+    if (category) result = result.filter((p) => p.categories.includes(category));
     if (materials.length > 0) {
       const activeFibers = new Set(
         MATERIAL_FILTERS.filter((m) => materials.includes(m.label)).flatMap((m) => m.fibers)
@@ -106,7 +113,7 @@ export default function ProductListing({
           Material
         </legend>
         <div className="mt-3 space-y-2">
-          {MATERIAL_FILTERS.map((m) => (
+          {materialFilters.map((m) => (
             <label
               key={m.label}
               className="flex cursor-pointer items-center gap-2.5 text-sm text-mull transition-colors hover:text-kol"
@@ -128,7 +135,7 @@ export default function ProductListing({
           Garntjocklek
         </legend>
         <div className="mt-3 space-y-2">
-          {WEIGHTS.map((w) => (
+          {weightFilters.map((w) => (
             <label
               key={w}
               className="flex cursor-pointer items-center gap-2.5 text-sm text-mull transition-colors hover:text-kol"

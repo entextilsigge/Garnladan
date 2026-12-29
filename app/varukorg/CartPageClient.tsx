@@ -20,8 +20,8 @@ export default function CartPageClient() {
             Här var det tomt
           </p>
           <p className="mx-auto mt-3 max-w-sm text-mull">
-            Din varukorg väntar på att fyllas med något mjukt. Kanske en härva
-            svensk ull, eller lite mohair att drömma i?
+            Din varukorg väntar på att fyllas med något mjukt. Kanske ett nystan
+            mjuk bomull till nästa projekt?
           </p>
           <Link
             href="/produkter"

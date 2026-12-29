@@ -1,4 +1,4 @@
-import type { Category, Colorway, Product, ProductImage } from "@/lib/products";
+import { ACTIVE_CATEGORIES, type Category, type Colorway, type Product, type ProductImage } from "@/lib/products";
 import { getSupabaseAnonClient, getSupabaseServiceClient, throwIfSupabaseError } from "@/lib/supabase";
 
 // ---------------------------------------------------------------------------
@@ -61,12 +61,17 @@ const PRODUCT_SELECT = "*, product_variants(*)";
 const VARIANTS_ORDER_COLUMN = "position";
 const VARIANTS_ORDER_OPTS = { foreignTable: "product_variants" };
 
+function parseCategories(raw: string): Category[] {
+  const parts = raw.split(",");
+  return ACTIVE_CATEGORIES.filter((c) => parts.includes(c));
+}
+
 function rowToProduct(row: ProductRow): Product {
   return {
     id: row.id,
     slug: row.slug,
     name: row.name,
-    category: row.category as Category,
+    categories: parseCategories(row.category),
     price: Number(row.price),
     compareAtPrice: row.compare_at_price != null ? Number(row.compare_at_price) : undefined,
     costPrice: Number(row.cost_price),
@@ -129,14 +134,8 @@ export async function getProductById(id: string): Promise<Product | undefined> {
 }
 
 export async function getProductsByCategory(category: Category): Promise<Product[]> {
-  const { data, error } = await getSupabaseAnonClient()
-    .from("products")
-    .select(PRODUCT_SELECT)
-    .eq("category", category)
-    .order("popularity", { ascending: false })
-    .order(VARIANTS_ORDER_COLUMN, VARIANTS_ORDER_OPTS);
-  throwIfSupabaseError(error);
-  return (data as unknown as ProductRow[]).map(rowToProduct);
+  const all = await getAllProducts();
+  return all.filter((p) => p.categories.includes(category)).sort((a, b) => b.popularity - a.popularity);
 }
 
 export async function getNewProducts(): Promise<Product[]> {
@@ -154,9 +153,10 @@ export async function getRelatedProducts(slug: string, count = 4): Promise<Produ
   const all = await getAllProducts();
   const product = all.find((p) => p.slug === slug);
   if (!product) return [];
-  const sameCategory = all.filter((p) => p.slug !== slug && p.category === product.category);
+  const sharesCategory = (p: Product) => p.categories.some((c) => product.categories.includes(c));
+  const sameCategory = all.filter((p) => p.slug !== slug && sharesCategory(p));
   const others = all
-    .filter((p) => p.slug !== slug && p.category !== product.category)
+    .filter((p) => p.slug !== slug && !sharesCategory(p))
     .sort((a, b) => b.popularity - a.popularity);
   return [...sameCategory, ...others].slice(0, count);
 }
@@ -190,7 +190,8 @@ export type ProductInput = Omit<Product, "id" | "slug"> & { slug?: string };
 function productInputToRow(input: ProductInput) {
   return {
     name: input.name,
-    category: input.category,
+    // Flera kategorier lagras kommaseparerat i kolumnen "category".
+    category: input.categories.join(","),
     price: input.price,
     compare_at_price: input.compareAtPrice ?? null,
     cost_price: input.costPrice,

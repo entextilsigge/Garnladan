@@ -3,6 +3,7 @@
 import { useState } from "react";
 import ProductImages from "@/components/admin/ProductImages";
 import {
+  ACTIVE_CATEGORIES,
   CATEGORY_LABELS,
   COLOR_GROUP_SWATCHES,
   FIBER_LABELS,
@@ -17,7 +18,7 @@ import {
 
 interface FormState {
   name: string;
-  category: Category;
+  categories: Category[];
   price: number;
   costPrice: number;
   tagline: string;
@@ -36,7 +37,7 @@ interface FormState {
   colorways: Colorway[];
 }
 
-const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[];
+const CATEGORIES = ACTIVE_CATEGORIES;
 const WEIGHTS = Object.keys(WEIGHT_LABELS) as WeightClass[];
 const FIBERS = Object.keys(FIBER_LABELS) as Fiber[];
 const COLOR_GROUPS = Object.keys(COLOR_GROUP_SWATCHES) as ColorGroup[];
@@ -49,7 +50,7 @@ const inputClassSm =
 function emptyForm(): FormState {
   return {
     name: "",
-    category: "ull",
+    categories: [],
     price: 89,
     costPrice: 0,
     tagline: "",
@@ -72,7 +73,7 @@ function emptyForm(): FormState {
 function toForm(product: Product): FormState {
   return {
     name: product.name,
-    category: product.category,
+    categories: product.categories,
     price: product.price,
     costPrice: product.costPrice,
     tagline: product.tagline,
@@ -208,18 +209,24 @@ export default function ProductForm({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-kol">Kategori</label>
-              <select
-                value={form.category}
-                onChange={(e) => update("category", e.target.value as Category)}
-                className={inputClass}
-              >
+              <p className="mb-1.5 text-sm font-medium text-kol">Kategorier (kryssa i alla som passar)</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
                 {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
+                  <label key={c} className="flex items-center gap-2 text-sm text-kol">
+                    <input
+                      type="checkbox"
+                      checked={form.categories.includes(c)}
+                      onChange={(e) =>
+                        update(
+                          "categories",
+                          CATEGORIES.filter((x) => (x === c ? e.target.checked : form.categories.includes(x)))
+                        )
+                      }
+                    />
                     {CATEGORY_LABELS[c]}
-                  </option>
+                  </label>
                 ))}
-              </select>
+              </div>
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium text-kol">Pris (SEK)</label>

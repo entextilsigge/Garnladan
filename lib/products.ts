@@ -8,7 +8,7 @@
 // (route handlers, server components) eftersom den använder "fs".
 // ---------------------------------------------------------------------------
 
-export type Category = "ull" | "bomull" | "blandgarn" | "premium";
+export type Category = "randigt" | "bomull" | "ullblandning" | "akryl" | "baby";
 
 export type Fiber =
   | "ull"
@@ -65,7 +65,8 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
-  category: Category;
+  /** Ett garn kan ligga i flera kategorier. Den första visas på produktkortet. */
+  categories: Category[];
   /** Pris i SEK per nystan */
   price: number;
   /** Ev. tidigare pris (visar "rea"-känsla), i SEK */
@@ -135,18 +136,23 @@ export function getPrimaryImageUrl(product: Product): string | undefined {
   return product.images?.[0]?.url || product.imageUrl || undefined;
 }
 
+/** Ordningen styr menyn, filtren och startsidan. */
+export const ACTIVE_CATEGORIES: Category[] = ["randigt", "bomull", "ullblandning", "akryl", "baby"];
+
 export const CATEGORY_LABELS: Record<Category, string> = {
-  ull: "Ullgarn",
-  bomull: "Bomullsgarn",
-  blandgarn: "Bland- & syntetgarn",
-  premium: "Premium & exklusivt",
+  randigt: "Randigt & flerfärgat",
+  bomull: "Bomull & bambu",
+  ullblandning: "Ullblandning",
+  akryl: "Akryl",
+  baby: "Baby",
 };
 
 export const CATEGORY_DESCRIPTIONS: Record<Category, string> = {
-  ull: "Värmande garner från svenska och nordiska får — från rustik lovikka till mjukaste merino.",
-  bomull: "Svala, slitstarka garner för sommarplagg, handdukar och barnkläder.",
-  blandgarn: "Praktiska blandningar som tål vardagen — sockgarn, babygarn och maskintvättbara favoriter.",
-  premium: "Vårt utvalda lyxsortiment: alpacka, mohair, silke och kashmir för de riktigt fina projekten.",
+  randigt: "Garner som randar och mönstrar sig själva medan du stickar.",
+  bomull: "Svala garner i bomull och bambu för sommarplagg och accessoarer.",
+  ullblandning: "Lite ull i blandningen ger extra värme till koftor, mössor och sjalar.",
+  akryl: "Lättskötta akrylgarner i många färger, för vardagens alla projekt.",
+  baby: "Mjuka garner för babyplagg och filtar.",
 };
 
 export const WEIGHT_LABELS: Record<WeightClass, string> = {

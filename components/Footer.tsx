@@ -1,3 +1,4 @@
+import { ACTIVE_CATEGORIES, CATEGORY_LABELS } from "@/lib/products";
 import Link from "next/link";
 import { COMPANY_INFO } from "@/lib/company-info";
 
@@ -18,10 +19,13 @@ export default function Footer() {
             Sortiment
           </p>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li><Link href="/produkter?kategori=ull" className="transition-colors hover:text-krita">Ullgarn</Link></li>
-            <li><Link href="/produkter?kategori=bomull" className="transition-colors hover:text-krita">Bomullsgarn</Link></li>
-            <li><Link href="/produkter?kategori=blandgarn" className="transition-colors hover:text-krita">Bland- & syntetgarn</Link></li>
-            <li><Link href="/produkter?kategori=premium" className="transition-colors hover:text-krita">Premium & exklusivt</Link></li>
+            {ACTIVE_CATEGORIES.map((c) => (
+              <li key={c}>
+                <Link href={`/produkter?kategori=${c}`} className="transition-colors hover:text-krita">
+                  {CATEGORY_LABELS[c]}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
         <div>

@@ -27,7 +27,7 @@ const karla = Karla({
 });
 
 const DEFAULT_DESCRIPTION =
-  "Garn och stickmaterial online, med rötterna i Tygladan i Vänersborg. Svensk ull, ekologisk bomull, lyxig alpacka och mohair. Fri frakt över 499 kr.";
+  "Garn och stickmaterial online, med rötterna i Tygladan i Vänersborg. Randigt, bomull, ullblandningar och babygarn i många färger. Fri frakt över 499 kr.";
 
 export const metadata: Metadata = {
   // Gör att relativa URL:er i openGraph/twitter-bilder och alternates.canonical

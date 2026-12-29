@@ -56,15 +56,10 @@ export default function ProductCard({
             Nyhet
           </span>
         )}
-        {product.category === "premium" && (
-          <span className="absolute right-4 top-4 rounded-full bg-senap/90 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-kol">
-            Premium
-          </span>
-        )}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-5">
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-mull/70">
-          {CATEGORY_LABELS[product.category]}
+          {product.categories[0] && CATEGORY_LABELS[product.categories[0]]}
         </p>
         <h3 className="font-display text-xl font-semibold leading-snug text-kol transition-colors group-hover:text-tegel">
           {product.name}

@@ -1,3 +1,4 @@
+import { ACTIVE_CATEGORIES } from "@/lib/products";
 // ---------------------------------------------------------------------------
 // Server-side indata-validering för publika endpoints. Klient-validering
 // (required/pattern-attribut i formulären) är bara en UX-genväg — den går
@@ -72,6 +73,13 @@ export function validateProductInput(body: unknown): string | null {
     input.costPrice < 0
   ) {
     return "Ogiltigt inköpspris.";
+  }
+  if (
+    !Array.isArray(input.categories) ||
+    input.categories.length === 0 ||
+    !input.categories.every((c) => (ACTIVE_CATEGORIES as unknown[]).includes(c))
+  ) {
+    return "Välj minst en kategori.";
   }
   if (input.tagline !== undefined && input.tagline !== "" && !isNonEmptyString(input.tagline, MAX_TAGLINE_LENGTH)) {
     return `Ingressen är för lång (max ${MAX_TAGLINE_LENGTH} tecken).`;
