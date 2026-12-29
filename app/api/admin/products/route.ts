@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAuthorizedRequest } from "@/lib/adminAuth";
-import { createProduct, getAllProducts, type ProductInput } from "@/lib/data/productStore";
+import { createProduct, getAllProductsWithCost, type ProductInput } from "@/lib/data/productStore";
 import { validateProductInput } from "@/lib/validation";
 
 export async function GET(request: NextRequest) {
   if (!isAuthorizedRequest(request)) {
     return NextResponse.json({ error: "Ej inloggad." }, { status: 401 });
   }
-  return NextResponse.json({ products: await getAllProducts() });
+  return NextResponse.json({ products: await getAllProductsWithCost() });
 }
 
 export async function POST(request: NextRequest) {

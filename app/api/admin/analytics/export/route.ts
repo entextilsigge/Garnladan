@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { isAuthorizedRequest } from "@/lib/adminAuth";
-import { getAllProducts } from "@/lib/data/productStore";
+import { getAllProductsWithCost } from "@/lib/data/productStore";
 import { getAllOrders } from "@/lib/data/orderStore";
 import { DEFAULT_ATTRIBUTION } from "@/lib/attribution";
 
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   const fromTime = new Date(`${from}T00:00:00.000Z`).getTime();
   const toTime = new Date(`${to}T23:59:59.999Z`).getTime();
 
-  const products = await getAllProducts();
+  const products = await getAllProductsWithCost();
   const productBySlug = new Map(products.map((p) => [p.slug, p]));
   const allOrders = await getAllOrders();
   const orders = allOrders.filter((o) => {

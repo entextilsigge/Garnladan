@@ -101,14 +101,25 @@ function rowToProduct(row: ProductRow): Product {
   };
 }
 
-export async function getAllProducts(): Promise<Product[]> {
-  const { data, error } = await getSupabaseAnonClient()
+/** Inköpspriset får aldrig nå butikssidorna eller publika API:er. Alla
+ *  publika läsfunktioner nedan går via den här. */
+function withoutCost(product: Product): Product {
+  return { ...product, costPrice: 0 };
+}
+
+/** Bara för inloggad admin (marginaler, redigering). */
+export async function getAllProductsWithCost(): Promise<Product[]> {
+  const { data, error } = await getSupabaseServiceClient()
     .from("products")
     .select(PRODUCT_SELECT)
     .order("popularity", { ascending: false })
     .order(VARIANTS_ORDER_COLUMN, VARIANTS_ORDER_OPTS);
   throwIfSupabaseError(error);
   return (data as unknown as ProductRow[]).map(rowToProduct);
+}
+
+export async function getAllProducts(): Promise<Product[]> {
+  return (await getAllProductsWithCost()).map(withoutCost);
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
@@ -119,7 +130,7 @@ export async function getProductBySlug(slug: string): Promise<Product | undefine
     .order(VARIANTS_ORDER_COLUMN, VARIANTS_ORDER_OPTS)
     .maybeSingle();
   throwIfSupabaseError(error);
-  return data ? rowToProduct(data as unknown as ProductRow) : undefined;
+  return data ? withoutCost(rowToProduct(data as unknown as ProductRow)) : undefined;
 }
 
 export async function getProductById(id: string): Promise<Product | undefined> {
@@ -146,7 +157,7 @@ export async function getNewProducts(): Promise<Product[]> {
     .order("popularity", { ascending: false })
     .order(VARIANTS_ORDER_COLUMN, VARIANTS_ORDER_OPTS);
   throwIfSupabaseError(error);
-  return (data as unknown as ProductRow[]).map(rowToProduct);
+  return (data as unknown as ProductRow[]).map(rowToProduct).map(withoutCost);
 }
 
 export async function getRelatedProducts(slug: string, count = 4): Promise<Product[]> {

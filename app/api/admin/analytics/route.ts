@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAuthorizedRequest } from "@/lib/adminAuth";
-import { getAllProducts } from "@/lib/data/productStore";
+import { getAllProductsWithCost } from "@/lib/data/productStore";
 import { getAllOrders } from "@/lib/data/orderStore";
 import { getAllCampaigns } from "@/lib/data/campaignStore";
 import { computeAnalytics, type Granularity } from "@/lib/analytics";
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
       : "day";
 
   const [products, orders, campaigns] = await Promise.all([
-    getAllProducts(),
+    getAllProductsWithCost(),
     getAllOrders(),
     getAllCampaigns(),
   ]);

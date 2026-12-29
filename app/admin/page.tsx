@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import AdminLoginForm from "@/components/admin/AdminLoginForm";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 import { ADMIN_COOKIE_NAME, isValidSessionToken } from "@/lib/adminAuth";
-import { getAllProducts } from "@/lib/data/productStore";
+import { getAllProductsWithCost } from "@/lib/data/productStore";
 import { getAllOrders } from "@/lib/data/orderStore";
 import { getShippingSettings } from "@/lib/data/settingsStore";
 import { isFraktjaktConfigured } from "@/lib/fraktjakt";
@@ -23,7 +23,7 @@ export default async function AdminPage() {
   }
 
   const [products, orders, settings] = await Promise.all([
-    getAllProducts(),
+    getAllProductsWithCost(),
     getAllOrders(),
     getShippingSettings(),
   ]);
