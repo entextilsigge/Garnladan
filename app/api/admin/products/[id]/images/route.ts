@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { put } from "@vercel/blob";
 import { isAuthorizedRequest } from "@/lib/adminAuth";
+import { uploadImage } from "@/lib/admin-upload";
 import { addProductImage, getProductById, reorderProductImages } from "@/lib/data/productStore";
-import type { ProductImage } from "@/lib/products";
 
 // ---------------------------------------------------------------------------
 // Produktbilder — lagras i Vercel Blob (inte lokal disk, se productStore.ts
@@ -10,13 +9,6 @@ import type { ProductImage } from "@/lib/products";
 // när ett Blob-store kopplas till projektet i Vercel Dashboard, se
 // README.md "Produktbilder / Vercel Blob" för exakta steg).
 // ---------------------------------------------------------------------------
-
-const MAX_FILE_BYTES = 8 * 1024 * 1024; // 8 MB
-const ALLOWED_TYPES: Record<string, string> = {
-  "image/png": "png",
-  "image/jpeg": "jpg",
-  "image/webp": "webp",
-};
 
 export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -29,43 +21,11 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     return NextResponse.json({ error: "Produkten hittades inte." }, { status: 404 });
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return NextResponse.json(
-      {
-        error:
-          "Vercel Blob är inte konfigurerat — BLOB_READ_WRITE_TOKEN saknas. Se README.md för hur du aktiverar Blob-storage.",
-      },
-      { status: 500 }
-    );
-  }
-
   const form = await request.formData().catch(() => null);
-  const file = form?.get("file");
-  if (!file || !(file instanceof File)) {
-    return NextResponse.json({ error: "Ingen fil skickades med." }, { status: 400 });
-  }
+  const upload = await uploadImage(form?.get("file"), `products/${params.id}`);
+  if (!upload.ok) return NextResponse.json({ error: upload.error }, { status: upload.status });
 
-  const extension = ALLOWED_TYPES[file.type];
-  if (!extension) {
-    return NextResponse.json(
-      { error: "Filformatet stöds inte. Ladda upp PNG, JPG eller WebP." },
-      { status: 400 }
-    );
-  }
-  if (file.size > MAX_FILE_BYTES) {
-    return NextResponse.json(
-      { error: "Filen är för stor. Max 8 MB per bild." },
-      { status: 400 }
-    );
-  }
-
-  const imageId = `img_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-  const blob = await put(`products/${params.id}/${imageId}.${extension}`, file, {
-    access: "public",
-  });
-
-  const image: ProductImage = { id: imageId, url: blob.url, pathname: blob.pathname };
-  const updated = await addProductImage(params.id, image);
+  const updated = await addProductImage(params.id, upload.image);
   if (!updated) {
     return NextResponse.json({ error: "Produkten hittades inte." }, { status: 404 });
   }

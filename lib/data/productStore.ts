@@ -24,6 +24,7 @@ interface ProductVariantRow {
   color_group: string;
   stock: number;
   position: number;
+  image?: ProductImage | null;
 }
 
 interface ProductRow {
@@ -96,6 +97,7 @@ function rowToProduct(row: ProductRow): Product {
         hex: v.hex,
         group: v.color_group as Colorway["group"],
         stock: v.stock,
+        ...(v.image ? { image: v.image } : {}),
       })
     ),
   };
@@ -196,7 +198,23 @@ async function uniqueSlug(base: string, excludeId?: string): Promise<string> {
   }
 }
 
-export type ProductInput = Omit<Product, "id" | "slug"> & { slug?: string };
+/** `savedName` är färgens namn i databasen när formuläret öppnades, om den fanns då. */
+export type ColorwayInput = Colorway & { savedName?: string };
+export type ProductInput = Omit<Product, "id" | "slug" | "colorways"> & {
+  slug?: string;
+  colorways: ColorwayInput[];
+};
+
+/**
+ * Färgernas bilder vid sparning tas alltid från databasen, aldrig från
+ * formuläret: de laddas upp för sig och formuläret kan vara äldre än bilden.
+ * En omdöpt färg behåller sin bild via `savedName`.
+ */
+function imageForColorway(input: ColorwayInput, all: ColorwayInput[], current: Colorway[]): ProductImage | null {
+  const takenByRenamed = all.some((c) => c !== input && c.savedName === input.name);
+  const name = input.savedName ?? (takenByRenamed ? undefined : input.name);
+  return current.find((c) => c.name === name)?.image ?? null;
+}
 
 function productInputToRow(input: ProductInput) {
   return {
@@ -305,6 +323,12 @@ export async function updateProduct(
     // alla nuvarande och infoga de nya i samma anrop-serie. Produktens id
     // (foreign key) ändras aldrig, så existerande order-rader (som
     // refererar till slug + färgnamn, inte variant-id) påverkas inte.
+    // Läs bilderna så sent som möjligt, de kan ha bytts sedan produkten lästes ovan.
+    const variantsBefore = (await getProductById(id))?.colorways ?? current.colorways;
+    const images = patch.colorways.map((c) => imageForColorway(c, patch.colorways!, variantsBefore));
+    // Kolumnen skickas bara med när någon färg har bild. Annars skulle sparningen
+    // fallera, efter att färgerna raderats, om migrering 0005 inte är körd.
+    const hasImages = images.some(Boolean);
     const { error: deleteError } = await client.from("product_variants").delete().eq("product_id", id);
     throwIfSupabaseError(deleteError);
     const { error: insertError } = await client.from("product_variants").insert(
@@ -315,6 +339,7 @@ export async function updateProduct(
         color_group: c.group,
         stock: c.stock,
         position: i,
+        ...(hasImages ? { image: images[i] } : {}),
       }))
     );
     throwIfSupabaseError(insertError);
@@ -331,6 +356,31 @@ export async function deleteProduct(id: string): Promise<boolean> {
     .eq("id", id);
   throwIfSupabaseError(error);
   return (count ?? 0) > 0;
+}
+
+/** Sätter eller tar bort bilden på en färg. Returnerar den gamla bilden, så att filen kan raderas. */
+export async function setColorwayImage(
+  productId: string,
+  colorName: string,
+  image: ProductImage | null
+): Promise<{ previous: ProductImage | null } | null> {
+  const client = getSupabaseServiceClient();
+  const { data: variant, error } = await client
+    .from("product_variants")
+    .select("id, image")
+    .eq("product_id", productId)
+    .eq("name", colorName)
+    .maybeSingle();
+  throwIfSupabaseError(error);
+  if (!variant) return null;
+  const { data: updated, error: updateError } = await client
+    .from("product_variants")
+    .update({ image })
+    .eq("id", variant.id)
+    .select("id");
+  throwIfSupabaseError(updateError);
+  if (!updated?.length) return null;
+  return { previous: (variant.image as ProductImage | null) ?? null };
 }
 
 /** Lägger till en nyuppladdad bild sist i galleriet (blir huvudbild om det är den första). */
