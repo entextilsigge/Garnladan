@@ -9,13 +9,22 @@ import { colorOfPhoto, photoForColor } from "@/lib/photo-colors";
 import { WEIGHT_LABELS, type Product, type ProductImage } from "@/lib/products";
 import { useSettings } from "@/lib/settings";
 
-export default function ProductDetail({ product }: { product: Product }) {
+export default function ProductDetail({
+  product,
+  initialColor,
+}: {
+  product: Product;
+  /** Färg från länken (?farg=), t.ex. från Googles produktlistning. */
+  initialColor?: string;
+}) {
   const { addItem } = useCart();
   const settings = useSettings();
   const images = product.images ?? [];
 
   // Börja med färgen på första fotot, annars första färgen i lager.
+  const linked = product.colorways.find((c) => c.name === initialColor);
   const [selectedColor, setSelectedColor] = useState(() => {
+    if (linked) return linked;
     const shown = images[0] && colorOfPhoto(product, images[0]);
     return (
       product.colorways.find((c) => c.name === shown && c.stock > 0) ??
@@ -24,7 +33,9 @@ export default function ProductDetail({ product }: { product: Product }) {
     );
   });
   // Stora bilden: ett foto ur galleriet eller den valda färgens egen bild.
-  const [image, setImage] = useState<ProductImage | undefined>(images[0] ?? selectedColor.image);
+  const [image, setImage] = useState<ProductImage | undefined>(
+    (linked && photoForColor(product, linked.name)) || (linked?.image ?? images[0] ?? selectedColor.image)
+  );
   const [quantity, setQuantity] = useState(1);
 
   const isSoldOut = selectedColor.stock <= 0;
