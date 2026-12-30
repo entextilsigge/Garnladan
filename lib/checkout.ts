@@ -114,7 +114,7 @@ export const DEFAULT_SHIPPING_SETTINGS: ShippingSettings = {
   ombudPrice: 69,
   hemPrice: 89,
   freeShippingEnabled: true,
-  freeShippingThreshold: 499,
+  freeShippingThreshold: 599,
   fraktjaktOmbudProductId: null,
   fraktjaktHemProductId: null,
   fraktjaktBalanceThreshold: 500,

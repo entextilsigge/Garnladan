@@ -18,7 +18,7 @@ export async function generateMetadata(
   if (!product) return { title: "Produkten hittades inte" };
   const mainCategory = product.categories[0];
   const title = mainCategory ? `${product.name} — ${CATEGORY_LABELS[mainCategory]}` : product.name;
-  const description = `${product.tagline}. ${product.composition}, ${product.meterage} m / ${product.grams} g, rek. sticka ${product.needleSize}. Köp hos Garnladan — fri frakt över 499 kr.`;
+  const description = `${product.tagline}. ${product.composition}, ${product.meterage} m / ${product.grams} g, rek. sticka ${product.needleSize}. Köp hos Garnladan — fri frakt över 599 kr.`;
   return {
     title,
     description,
