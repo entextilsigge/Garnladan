@@ -28,7 +28,7 @@ const sourceSans = Source_Sans_3({
 });
 
 const DEFAULT_DESCRIPTION =
-  "Garn på nätet från familjen bakom Tygladan. Randigt, bomull, ullblandning, akryl och babygarn i många färger. Fri frakt över 499 kr.";
+  "Garn på nätet från familjen bakom Tygladan. Randigt, bomull, ullblandning, akryl och babygarn i många färger. Fri frakt över 599 kr.";
 
 // Alla sidor måste renderas per besök: säkerhetspolicyn i middleware.ts kräver
 // en ny nonce varje gång. En förbyggd sida saknar den, och då blockerar
