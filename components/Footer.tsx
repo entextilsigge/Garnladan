@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import CookieSettingsButton from "@/components/CookieSettingsButton";
 import { COMPANY_INFO } from "@/lib/company-info";
 import { ACTIVE_CATEGORIES, CATEGORY_LABELS } from "@/lib/products";
 
@@ -40,7 +41,13 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <CookieSettingsButton />
+            </li>
           </ul>
+          <Link href="/angra" className="knapp mt-4">
+            Ångra ditt köp
+          </Link>
         </div>
         <address className="col-span-2 not-italic lg:col-span-1">
           <h2 className="text-bas font-semibold">Kontakt</h2>

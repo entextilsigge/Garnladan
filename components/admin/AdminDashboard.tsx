@@ -7,11 +7,12 @@ import OrdersPanel from "@/components/admin/OrdersPanel";
 import AnalyticsPanel from "@/components/admin/analytics/AnalyticsPanel";
 import SettingsPanel from "@/components/admin/SettingsPanel";
 import ErrorLogPanel from "@/components/admin/ErrorLogPanel";
+import WithdrawalsPanel from "@/components/admin/WithdrawalsPanel";
 import type { Product } from "@/lib/products";
 import type { Order } from "@/lib/data/orderStore";
 import type { ShippingSettings } from "@/lib/checkout";
 
-type Tab = "produkter" | "bestallningar" | "statistik" | "installningar" | "felloggen";
+type Tab = "produkter" | "bestallningar" | "statistik" | "installningar" | "angrade" | "felloggen";
 
 export default function AdminDashboard({
   initialProducts,
@@ -83,7 +84,7 @@ export default function AdminDashboard({
         </div>
       )}
 
-      <div className="mt-6 flex gap-2">
+      <div className="mt-6 flex flex-wrap gap-2">
         <button
           onClick={() => setTab("produkter")}
           className={`rounded-full px-5 py-2.5 text-sm font-medium transition-all ${
@@ -117,6 +118,14 @@ export default function AdminDashboard({
           Inställningar
         </button>
         <button
+          onClick={() => setTab("angrade")}
+          className={`rounded-full px-5 py-2.5 text-sm font-medium transition-all ${
+            tab === "angrade" ? "bg-kol text-krita" : "bg-linne text-mull hover:text-kol"
+          }`}
+        >
+          Ångrade köp
+        </button>
+        <button
           onClick={() => setTab("felloggen")}
           className={`rounded-full px-5 py-2.5 text-sm font-medium transition-all ${
             tab === "felloggen" ? "bg-kol text-krita" : "bg-linne text-mull hover:text-kol"
@@ -139,6 +148,7 @@ export default function AdminDashboard({
         {tab === "installningar" && (
           <SettingsPanel initialSettings={initialSettings} fraktjaktConfigured={fraktjaktConfigured} />
         )}
+        {tab === "angrade" && <WithdrawalsPanel />}
         {tab === "felloggen" && <ErrorLogPanel />}
       </div>
     </div>

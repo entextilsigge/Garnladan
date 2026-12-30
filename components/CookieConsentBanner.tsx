@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { readConsent, saveConsent } from "@/lib/consent";
+import { OPEN_CONSENT_EVENT, readConsent, saveConsent } from "@/lib/consent";
 
 export default function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
@@ -11,6 +11,14 @@ export default function CookieConsentBanner() {
 
   useEffect(() => {
     setVisible(readConsent() === null);
+
+    function open() {
+      setMarketingChecked(readConsent()?.marketing === true);
+      setCustomizing(true);
+      setVisible(true);
+    }
+    window.addEventListener(OPEN_CONSENT_EVENT, open);
+    return () => window.removeEventListener(OPEN_CONSENT_EVENT, open);
   }, []);
 
   function decide(marketing: boolean) {

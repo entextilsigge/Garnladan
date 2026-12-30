@@ -1,4 +1,5 @@
 import type { Order } from "@/lib/data/orderStore";
+import type { Withdrawal } from "@/lib/data/withdrawalStore";
 import { calculateVatAmount, formatOrderDate, formatPrice } from "@/lib/format";
 import { SITE_URL } from "@/lib/seo";
 import { escapeHtml } from "@/lib/sanitize";
@@ -23,14 +24,14 @@ function buildTrackingUrl(trackingNumber: string): string {
   return `https://www.dhl.com/se-sv/home/tracking.html?tracking-id=${encodeURIComponent(trackingNumber)}&submit=1`;
 }
 
-async function sendEmail(to: string, subject: string, html: string): Promise<void> {
+async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
 
   if (!apiKey) {
     console.log(
       `[e-post] RESEND_API_KEY saknas — hoppar över mejl "${subject}" till ${to}. Lägg till RESEND_API_KEY i miljövariablerna för att aktivera riktiga mejl.`
     );
-    return;
+    return false;
   }
 
   const from = process.env.RESEND_FROM_EMAIL || "Garnladan <bestallning@garnladan.se>";
@@ -47,8 +48,10 @@ async function sendEmail(to: string, subject: string, html: string): Promise<voi
     if (!res.ok) {
       console.error(`[e-post] Resend svarade ${res.status} för mejl "${subject}" till ${to}`);
     }
+    return res.ok;
   } catch (err) {
     console.error(`[e-post] Kunde inte skicka mejl "${subject}"`, err);
+    return false;
   }
 }
 
@@ -69,7 +72,7 @@ function buildOrderEmailHtml(order: Order): string {
   return `
     <div style="font-family:sans-serif;color:#232120">
       <h1 style="font-size:20px">Tack ${escapeHtml(order.customer.firstName)}, din beställning är mottagen!</h1>
-      <p>Ordernummer <strong>${order.id}</strong> · Orderdatum ${formatOrderDate(order.createdAt)}. Vi packar normalt din beställning inom 24 timmar.</p>
+      <p>Ordernummer <strong>${order.id}</strong> · Orderdatum ${formatOrderDate(order.createdAt)}.</p>
       <table style="border-collapse:collapse;margin-top:16px">${rows}</table>
       <table style="border-collapse:collapse;margin-top:16px;width:100%;max-width:320px">
         <tr><td style="padding:2px 12px 2px 0;color:#5B5856">Delsumma</td><td style="padding:2px 0;text-align:right">${formatPrice(order.subtotal)}</td></tr>
@@ -79,7 +82,7 @@ function buildOrderEmailHtml(order: Order): string {
       </table>
       <p style="margin-top:20px;font-size:13px">
         Ångrat dig? Du har 14 dagars ångerrätt —
-        <a href="${SITE_URL}/villkor/angerratt" style="color:#7C2A22">läs mer och hämta ångerblanketten</a>.
+        <a href="${SITE_URL}/angra" style="color:#7C2A22">ångra ditt köp här</a>.
       </p>
       <div style="margin-top:24px;border-top:1px solid rgba(36,28,20,0.12);padding-top:14px;font-size:12px;color:#5B5856">
         <p style="margin:0">${escapeHtml(COMPANY_INFO.legalName)} · Org.nr ${COMPANY_INFO.orgNumber}</p>
@@ -112,7 +115,7 @@ function buildShippingEmailHtml(order: Order, trackingNumber: string): string {
       </p>
       <p style="margin-top:20px;font-size:13px">
         Ångrat dig? Du har 14 dagars ångerrätt —
-        <a href="${SITE_URL}/villkor/angerratt" style="color:#7C2A22">läs mer och hämta ångerblanketten</a>.
+        <a href="${SITE_URL}/angra" style="color:#7C2A22">ångra ditt köp här</a>.
       </p>
       <p style="margin-top:24px;color:#5B5856;font-size:13px">Detta är ett automatiskt mejl från Garnladan.</p>
     </div>
@@ -162,5 +165,40 @@ export async function sendRefundConfirmationEmail(order: Order, amount: number):
     order.customer.email,
     `Din återbetalning för ${order.id} är genomförd`,
     buildRefundEmailHtml(order, amount)
+  );
+}
+
+function buildWithdrawalHtml(w: Withdrawal, intro: string): string {
+  const when = new Date(w.createdAt).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" });
+  return `
+    <div style="font-family:sans-serif;color:#232120">
+      <p>${intro}</p>
+      <p>
+        Mottagen: <strong>${when}</strong> (svensk tid)<br />
+        Ordernummer: ${escapeHtml(w.orderId)}<br />
+        Namn: ${escapeHtml(w.name)}<br />
+        E-post: ${escapeHtml(w.email)}<br />
+        Gäller: ${w.items ? escapeHtml(w.items) : "Hela beställningen"}
+      </p>
+      <p style="font-size:13px"><a href="${SITE_URL}/villkor/angerratt" style="color:#7C2A22">Så returnerar du och får pengarna tillbaka</a></p>
+      <p style="font-size:12px;color:#5B5856">${escapeHtml(COMPANY_INFO.legalName)} · ${COMPANY_INFO.email}</p>
+    </div>
+  `;
+}
+
+/** Kundens kvitto på ångern, med datum och tid. true = Resend tog emot det. */
+export function sendWithdrawalReceiptEmail(w: Withdrawal): Promise<boolean> {
+  return sendEmail(
+    w.email,
+    `Vi har tagit emot din ånger, order ${w.orderId}`,
+    buildWithdrawalHtml(w, "Vi har tagit emot att du ångrar köpet nedan. Spara mejlet som kvitto.")
+  );
+}
+
+export function sendWithdrawalNoticeEmail(w: Withdrawal): Promise<boolean> {
+  return sendEmail(
+    COMPANY_INFO.email,
+    `Ångrat köp: order ${w.orderId}`,
+    buildWithdrawalHtml(w, "En kund har ångrat ett köp. Ärendet finns även i admin under Ångrade köp.")
   );
 }

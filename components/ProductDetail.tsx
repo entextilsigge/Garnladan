@@ -179,7 +179,7 @@ export default function ProductDetail({ product }: { product: Product }) {
             <span className="font-semibold text-tegel">Slut i lager. Välj en annan färg.</span>
           ) : (
             <>
-              <span className="font-semibold">I lager:</span> {selectedColor.stock} nystan. Skickas normalt inom 24 timmar.
+              <span className="font-semibold">I lager:</span> {selectedColor.stock} nystan.
             </>
           )}
         </p>

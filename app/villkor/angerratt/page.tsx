@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AngerFormular from "@/components/AngerFormular";
-import { COMPANY_INFO } from "@/lib/company-info";
+import { COMPANY_INFO, formatReturAddress } from "@/lib/company-info";
 
 export const metadata: Metadata = {
   title: "Ångerrätt",
@@ -17,9 +17,13 @@ export default function AngerrattPage() {
         Ångerrätt
       </h1>
       <p className="mt-4 text-bas">
-        Handlar du som privatperson (konsument) har du enligt
-        distansavtalslagen rätt att ångra ditt köp — utan att behöva ange
-        något skäl.
+        Du kan ångra köpet utan att ange skäl inom 14 dagar från den dag du fick varan (vid flera
+        leveranser: den sista).
+      </p>
+      <p data-print-hide className="mt-4">
+        <Link href="/angra" className="knapp">
+          Ångra ditt köp
+        </Link>
       </p>
 
       <div
@@ -33,88 +37,30 @@ export default function AngerrattPage() {
       </div>
 
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          Ångerfrist: 14 dagar
-        </h2>
+        <h2 className="text-bas font-bold">Så ångrar du</h2>
         <p className="text-bas">
-          Ångerfristen är 14 dagar och räknas från den dag du (eller ett
-          ombud du utsett) tog emot varan. Består beställningen av flera
-          varor som levereras separat räknas fristen från den dag du tog
-          emot den sista varan.
-        </p>
-      </section>
-
-      <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          Hur anmäler du ånger?
-        </h2>
-        <p className="text-bas">
-          Meddela oss innan ångerfristen har löpt ut genom att skicka den
-          ifyllda blanketten längre ner på den här sidan till{" "}
+          Använd knappen ”Ångra ditt köp”, mejla{" "}
           <a href={`mailto:${COMPANY_INFO.email}`} className="lank">
             {COMPANY_INFO.email}
-          </a>
-          , eller skriv till oss på egen hand med ordernummer och att du
-          ångrar köpet. Skicka därefter tillbaka varan så snart som möjligt,
-          och senast inom 14 dagar från det att du meddelat oss.
+          </a> eller skicka blanketten nedan. Du får en bekräftelse.
         </p>
       </section>
-
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          Vem betalar returfrakten?
-        </h2>
+        <h2 className="text-bas font-bold">Retur</h2>
         <p className="text-bas">
-          Du står själv för returfrakten och ansvarar för varans skick
-          under returtransporten. Vi rekommenderar spårbar frakt. Skicka
-          returen till:
-        </p>
-        <p className="text-bas">
-          {COMPANY_INFO.name}
-          <br />
-          {COMPANY_INFO.returAddress.street}
-          <br />
-          {COMPANY_INFO.returAddress.postalCode} {COMPANY_INFO.returAddress.city}
+          Skicka tillbaka varan inom 14 dagar efter att du meddelat oss, till {formatReturAddress()}. Du betalar returfrakten och ansvarar för paketet på vägen. Spårbar frakt rekommenderas.
         </p>
       </section>
-
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          Återbetalning
-        </h2>
+        <h2 className="text-bas font-bold">Återbetalning</h2>
         <p className="text-bas">
-          När vi har tagit emot varan (eller ett bevis på att den skickats
-          tillbaka) betalar vi tillbaka vad du betalat för varan, inklusive
-          ursprunglig standardfraktkostnad, inom 14 dagar. Återbetalningen
-          sker till samma betalningsmetod du använde vid köpet, t.ex.
-          tillbaka till ditt kort eller via Klarna.
-        </p>
-        <p className="text-bas">
-          Har du valt ett dyrare leveranssätt än vårt standardalternativ
-          återbetalas bara motsvarande kostnaden för standardleverans.
+          Vi betalar tillbaka inom 14 dagar efter ditt meddelande, inklusive vår billigaste leveransfrakt. Vi får vänta tills vi fått varan eller ett bevis på att den skickats. Pengarna går tillbaka samma väg som du betalade.
         </p>
       </section>
-
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          Varans skick
-        </h2>
+        <h2 className="text-bas font-bold">Skick</h2>
         <p className="text-bas">
-          Du får undersöka varan för att avgöra dess art och egenskaper,
-          ungefär som du hade kunnat göra i en fysisk butik. Är varan
-          använd eller skadad utöver vad som krävs för att prova den kan
-          vi göra avdrag på återbetalningen som motsvarar värdeminskningen.
-        </p>
-      </section>
-
-      <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          Undantag från ångerrätten
-        </h2>
-        <p className="text-bas">
-          Garn som klippts till specialmått eller på annat sätt anpassats
-          särskilt för dig omfattas normalt inte av ångerrätten, eftersom
-          varan då är tillverkad enligt dina specifikationer.
+          Du får känna på och undersöka garnet. Har det använts, nystats om, tvättats eller skadats får vi dra av värdeminskningen.
         </p>
       </section>
 
