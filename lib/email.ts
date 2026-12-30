@@ -202,3 +202,20 @@ export function sendWithdrawalNoticeEmail(w: Withdrawal): Promise<boolean> {
     buildWithdrawalHtml(w, "En kund har ångrat ett köp. Ärendet finns även i admin under Ångrade köp.")
   );
 }
+
+/** Skickas när en hämtorder markeras som packad i admin. */
+export function sendPickupReadyEmail(order: Order): Promise<boolean> {
+  return sendEmail(
+    order.customer.email,
+    `Din beställning ${order.id} är klar att hämta`,
+    `
+    <div style="font-family:sans-serif;color:#232120">
+      <p>Hej ${escapeHtml(order.customer.firstName)}!</p>
+      <p>Din order <strong>${order.id}</strong> är packad och klar att hämta på
+      ${escapeHtml(COMPANY_INFO.returAddress.street)} i ${escapeHtml(COMPANY_INFO.returAddress.city)}.</p>
+      <p>Ring ${COMPANY_INFO.phone} innan du kommer.</p>
+      <p>Vänliga hälsningar<br />Garnladan</p>
+    </div>
+  `
+  );
+}
