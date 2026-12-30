@@ -102,6 +102,26 @@ export default function BekraftelseClient() {
     };
   }, [orderId]);
 
+  // Köpet till Google Analytics. window.gtag finns bara om kunden godkänt cookies.
+  useEffect(() => {
+    if (paymentStatus !== "paid" || !stored) return;
+    const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+    const key = `garnladan-ga-${stored.orderId}`;
+    if (!gtag || sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    gtag("event", "purchase", {
+      transaction_id: stored.orderId,
+      value: stored.total,
+      currency: "SEK",
+      items: stored.items.map((i) => ({
+        item_name: i.name,
+        item_variant: i.color,
+        quantity: i.quantity,
+        price: i.price,
+      })),
+    });
+  }, [paymentStatus, stored]);
+
   // Rensa varukorgen så fort vi vet att beställningen gick igenom (eller
   // väntar på bekräftelse) — men INTE vid ett misslyckat betalförsök, så
   // kunden kan försöka igen med varorna kvar.

@@ -5,6 +5,7 @@ import ProductGrid from "@/components/ProductGrid";
 import ProductDetail from "@/components/ProductDetail";
 import { getProductBySlug, getRelatedProducts } from "@/lib/data/productStore";
 import { CATEGORY_LABELS } from "@/lib/products";
+import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -35,15 +36,43 @@ export async function generateMetadata(
   };
 }
 
-export default async function ProductPage(props: { params: Promise<{ slug: string }> }) {
+export default async function ProductPage(props: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ farg?: string }>;
+}) {
   const params = await props.params;
+  const { farg } = await props.searchParams;
   const product = await getProductBySlug(params.slug);
   if (!product) notFound();
 
   const related = await getRelatedProducts(params.slug);
 
+  // Strukturerad produktdata så Google kan visa pris och lagerstatus.
+  const image = product.images?.[0]?.url;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: `${product.tagline}. ${product.composition}, ${product.meterage} m / ${product.grams} g.`,
+    ...(image ? { image: image.startsWith("http") ? image : `${SITE_URL}${image}` } : {}),
+    brand: { "@type": "Brand", name: product.name.split(" ")[0] },
+    offers: {
+      "@type": "Offer",
+      url: `${SITE_URL}/produkt/${product.slug}`,
+      price: product.price,
+      priceCurrency: "SEK",
+      availability: product.colorways.some((c) => c.stock > 0)
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <div className="yta pb-8 pt-4 lg:pb-16 lg:pt-8">
         <nav aria-label="Brödsmulor" className="text-liten text-mull">
           <ol className="flex flex-wrap gap-x-2">
@@ -69,7 +98,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
             </li>
           </ol>
         </nav>
-        <ProductDetail product={product} />
+        <ProductDetail key={`${product.slug}-${farg ?? ""}`} product={product} initialColor={farg} />
       </div>
 
       {related.length > 0 && (
