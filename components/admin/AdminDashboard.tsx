@@ -68,6 +68,12 @@ export default function AdminDashboard({
           </p>
           <h1 className="mt-2 font-display text-3xl font-bold text-kol">Garnladan Admin</h1>
         </div>
+        <a
+          href="/admin/packa"
+          className="ml-auto rounded-full bg-tegel px-5 py-2.5 text-sm font-semibold text-krita hover:bg-tegel-dark"
+        >
+          Packa
+        </a>
         <button
           onClick={handleLogout}
           disabled={loggingOut}
