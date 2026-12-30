@@ -14,7 +14,7 @@ import { getSupabaseServiceClient, throwIfSupabaseError } from "@/lib/supabase";
 // är okej att lägga till.
 // ---------------------------------------------------------------------------
 
-const TABLES: { table: string; filename: string; select: string }[] = [
+const TABLES: { table: string; filename: string; select: string; optional?: boolean }[] = [
   { table: "products", filename: "products.json", select: "*, product_variants(*)" },
   { table: "orders", filename: "orders.json", select: "*, order_items(*), order_refunds(*)" },
   { table: "checkout_sessions", filename: "checkoutSessions.json", select: "*" },
@@ -23,6 +23,8 @@ const TABLES: { table: string; filename: string; select: string }[] = [
   { table: "settings", filename: "settings.json", select: "*" },
   { table: "webhook_events", filename: "webhookEvents.json", select: "*" },
   { table: "error_logs", filename: "errors.json", select: "*" },
+  // optional: finns först när 0006_angerarenden.sql är körd.
+  { table: "withdrawals", filename: "withdrawals.json", select: "*", optional: true },
 ];
 
 export async function GET(request: NextRequest) {
@@ -33,8 +35,9 @@ export async function GET(request: NextRequest) {
   const client = getSupabaseServiceClient();
   const zip = new JSZip();
 
-  for (const { table, filename, select } of TABLES) {
+  for (const { table, filename, select, optional } of TABLES) {
     const { data, error } = await client.from(table).select(select);
+    if (error && optional) continue;
     throwIfSupabaseError(error);
     zip.file(filename, JSON.stringify(data ?? [], null, 2));
   }

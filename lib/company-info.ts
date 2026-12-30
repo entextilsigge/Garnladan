@@ -14,9 +14,6 @@ export const COMPANY_INFO = {
   email: "kontoret@entextil.se",
   phone: "070-367 33 19",
   // Retur-/avsändaradress för paket som skickas tillbaka till oss.
-  // OBS: denna adress är fortfarande en platshållare och behöver bekräftas
-  // innan skarp lansering — org.nr/e-post/telefon ovan är däremot riktiga
-  // (uppdrag 12).
   returAddress: {
     street: "Lövvägen 2",
     postalCode: "468 30",

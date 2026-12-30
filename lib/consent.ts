@@ -21,6 +21,9 @@ const CONSENT_KEY = "garnladan-cookie-consent";
 /** Dispatchas på `window` varje gång samtycket sparas/ändras. */
 export const CONSENT_EVENT = "garnladan-consent-changed";
 
+/** Dispatchas från sidfotens "Cookieinställningar" för att öppna rutan igen. */
+export const OPEN_CONSENT_EVENT = "garnladan-consent-open";
+
 export function readConsent(): ConsentState | null {
   if (typeof window === "undefined") return null;
   try {

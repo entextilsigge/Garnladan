@@ -157,7 +157,7 @@ export default function BekraftelseClient() {
             : stored?.email
               ? `Vi mejlar en bekräftelse till ${stored.email}.`
               : "Vi mejlar en bekräftelse."}{" "}
-          Vi packar normalt din beställning inom 24 timmar.
+          Vi skickar normalt inom några vardagar.
         </p>
 
         {stored && (

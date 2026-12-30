@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { COMPANY_INFO } from "@/lib/company-info";
+import { DEFAULT_SHIPPING_SETTINGS } from "@/lib/checkout";
+import { getShippingSettings } from "@/lib/data/settingsStore";
+import { formatPrice } from "@/lib/format";
+
+// Fraktpriset ska alltid vara samma som i kassan, så det läses från admin-inställningarna.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Allmänna villkor",
@@ -8,16 +14,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "/villkor" },
 };
 
-export default function VillkorPage() {
+export default async function VillkorPage() {
+  const settings = await getShippingSettings().catch(() => DEFAULT_SHIPPING_SETTINGS);
   return (
     <div className="yta py-8 lg:py-16 [&>*]:max-w-[720px]">
       <h1 className="rubrik">
         Allmänna villkor
       </h1>
       <p className="mt-4 text-bas">
-        Dessa villkor gäller när du handlar hos {COMPANY_INFO.name}, som drivs
-        av {COMPANY_INFO.legalName} (org.nr {COMPANY_INFO.orgNumber}), Vargön.
-        Genom att slutföra ett köp godkänner du villkoren nedan.
+        Villkoren gäller när du handlar på garnladan.se som privatperson. Butiken drivs av{" "}
+        {COMPANY_INFO.legalName}, org.nr {COMPANY_INFO.orgNumber}, Lövvägen 2, 468 30 Vargön,{" "}
+        <a href={`mailto:${COMPANY_INFO.email}`} className="lank">
+            {COMPANY_INFO.email}
+          </a>, {COMPANY_INFO.phone}.
       </p>
 
       <div className="mt-8 border-2 border-kol p-4 text-bas">
@@ -28,154 +37,74 @@ export default function VillkorPage() {
       </div>
 
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">1. Priser och moms</h2>
+        <h2 className="text-bas font-bold">Beställning och priser</h2>
         <p className="text-bas">
-          Alla priser i butiken anges i svenska kronor (SEK) och inkluderar
-          svensk moms (25%). Momsbeloppet specificeras separat i
-          orderbekräftelsen och kvittot.
+          Avtalet gäller när vi har bekräftat din order via e-post. Du måste ha fyllt 18 år, eller ha målsmans tillstånd. Alla priser är i svenska kronor och inkluderar 25 % moms. Fraktkostnaden visas innan du betalar. Har ett pris eller en uppgift blivit uppenbart fel kontaktar vi dig, och vi får då häva köpet och betala tillbaka.
         </p>
       </section>
-
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">2. Betalning</h2>
+        <h2 className="text-bas font-bold">Betalning</h2>
         <p className="text-bas">
-          Betalning sker i kassan via kort eller Klarna, genom vår
-          betalleverantör Stripe. Beloppet dras (eller Klarna-fakturan
-          skapas) i samband med att beställningen läggs. Vi lagrar aldrig
-          dina fullständiga kortuppgifter själva — det sköts av Stripe.
+          Du betalar i kassan via vår betalleverantör Stripe. De betalsätt som går att välja visas i kassan.
         </p>
       </section>
-
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">3. Leverans</h2>
-        <p className="text-bas">
-          Vi packar normalt din beställning inom 24 timmar. Beräknad leveranstid
-          beror på valt leveranssätt:
-        </p>
+        <h2 className="text-bas font-bold">Leverans</h2>
         <ul className="ml-6 list-disc space-y-1 text-bas marker:text-tegel">
-          <li>DHL-ombud: 1–3 vardagar efter att paketet lämnat oss.</li>
-          <li>Hämta i Vargön: du hämtar själv när beställningen är packad.</li>
+          <li>DHL-ombud: {formatPrice(settings.ombudPrice)}</li>
+          {settings.freeShippingEnabled && <li>Fri frakt vid köp över {formatPrice(settings.freeShippingThreshold)}</li>}
+          <li>Hämta i Vargön: 0 kr. Vänta på besked om att ordern är packad.</li>
         </ul>
         <p className="text-bas">
-          Om leveransen blir väsentligt försenad utan att vi meddelat dig i
-          förväg har du rätt att kontakta oss på{" "}
-          <a href={`mailto:${COMPANY_INFO.email}`} className="lank">
-            {COMPANY_INFO.email}
-          </a>{" "}
-          och, om förseningen är väsentlig, häva köpet enligt
-          konsumentköplagen.
+          Vi skickar normalt inom några vardagar, och varan levereras senast 30 dagar efter köpet om inget annat har avtalats. Blir det försenat hör vi av oss. Vid försening har du rätt enligt konsumentköplagen att kräva leverans eller häva köpet. Vi ansvarar för varan tills du har tagit emot den.
         </p>
       </section>
-
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          4. Reklamationsrätt
-        </h2>
+        <h2 className="text-bas font-bold">Ångerrätt</h2>
         <p className="text-bas">
-          Enligt konsumentköplagen har du som konsument tre års
-          reklamationsrätt på varor som är felaktiga vid leverans
-          (ursprungliga fel). Kontakta oss på{" "}
-          <a href={`mailto:${COMPANY_INFO.email}`} className="lank">
-            {COMPANY_INFO.email}
-          </a>{" "}
-          med ordernummer och en beskrivning av felet. Vid en godkänd
-          reklamation står vi för returfrakten och du får varan reparerad,
-          ersatt eller pengarna tillbaka.
-        </p>
-      </section>
-
-      <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          5. Ångerrätt
-        </h2>
-        <p className="text-bas">
-          Som konsument har du enligt distansavtalslagen 14 dagars
-          ångerrätt från det att du (eller ett ombud du utsett) tagit emot
-          varan. Fullständig information om hur du anmäler ånger, vem som
-          står för returfrakten och hur återbetalning går till finns på vår{" "}
+          Du har 14 dagars ångerrätt. Se sidan{" "}
           <Link href="/villkor/angerratt" className="lank">
-            sida om ångerrätt
+            Ångerrätt och retur
           </Link>
-          , inklusive en ifyllbar ångerblankett.
+          .
         </p>
       </section>
-
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          6. Ägarförbehåll
-        </h2>
+        <h2 className="text-bas font-bold">Reklamation</h2>
         <p className="text-bas">
-          Varan förblir {COMPANY_INFO.legalName}:s egendom fram till dess att
-          den fullständigt betalats (t.ex. vid delbetalning via Klarna).
+          Du har rätt att reklamera fel i varan i tre år. Hör av dig så snart som möjligt efter att du upptäckt felet. En reklamation inom två månader räknas alltid som i tid. Skicka ordernummer, beskrivning och gärna en bild till{" "}
+          <a href={`mailto:${COMPANY_INFO.email}`} className="lank">
+            {COMPANY_INFO.email}
+          </a>. Är reklamationen godkänd får du felet avhjälpt, ny vara, prisavdrag eller pengarna tillbaka enligt konsumentköplagen, och vi står för returfrakten.
+        </p>
+        <p className="text-bas">
+          Färgen kan se något annorlunda ut på skärmen än i verkligheten. Olika färgbad kan skilja sig lite, så köp gärna allt garn till ett projekt på en gång.
         </p>
       </section>
-
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          7. Personuppgifter
-        </h2>
+        <h2 className="text-bas font-bold">Personuppgifter</h2>
         <p className="text-bas">
-          Vi behandlar dina personuppgifter för att kunna hantera din
-          beställning. Läs mer om vilka uppgifter vi samlar in, varför och
-          hur länge i vår{" "}
+          Se vår{" "}
           <Link href="/integritetspolicy" className="lank">
             integritetspolicy
           </Link>
           .
         </p>
       </section>
-
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          8. Om vi inte kan komma överens
-        </h2>
+        <h2 className="text-bas font-bold">Om vi inte kommer överens</h2>
         <p className="text-bas">
-          Kontakta oss alltid först på{" "}
-          <a href={`mailto:${COMPANY_INFO.email}`} className="lank">
-            {COMPANY_INFO.email}
-          </a>{" "}
-          — de flesta ärenden löser vi direkt. Går det inte att lösa
-          tvisten kan du vända dig till Allmänna reklamationsnämnden (ARN),
-          Box 174, 101 23 Stockholm,{" "}
-          <a
-            href="https://www.arn.se"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="lank"
-          >
+          Kontakta oss först. Går det inte att lösa kan du vända dig till Allmänna reklamationsnämnden (ARN), Box 174, 101 23 Stockholm,{" "}
+          <a href="https://www.arn.se" target="_blank" rel="noopener noreferrer" className="lank">
             arn.se
           </a>
-          , eller EU-kommissionens plattform för tvistlösning online på{" "}
-          <a
-            href="https://ec.europa.eu/consumers/odr"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="lank"
-          >
-            ec.europa.eu/consumers/odr
-          </a>
-          .
+          . Vi följer ARN:s rekommendationer. Svensk lag gäller.
         </p>
       </section>
-
       <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          9. Ändringar
-        </h2>
+        <h2 className="text-bas font-bold">Ändringar</h2>
         <p className="text-bas">
-          Vi kan uppdatera dessa villkor. Den version som gällde när du
-          lade din beställning är den som tillämpas på det köpet.
-        </p>
-      </section>
-
-      <section className="mt-8 space-y-2">
-        <h2 className="text-bas font-bold">
-          10. Kontakt
-        </h2>
-        <p className="text-bas">
-          {COMPANY_INFO.name} drivs av {COMPANY_INFO.legalName}, Vargön ·{" "}
-          {COMPANY_INFO.email} · {COMPANY_INFO.phone} · Org.nr{" "}
-          {COMPANY_INFO.orgNumber}
+          Det är villkoren som gällde när du beställde som gäller för ditt köp.
         </p>
       </section>
     </div>
