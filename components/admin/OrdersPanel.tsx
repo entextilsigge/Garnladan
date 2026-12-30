@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import OrderDetailModal from "@/components/admin/OrderDetailModal";
-import { formatPrice, calculateVatAmount } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import type { Order, OrderStatus, PaymentStatus } from "@/lib/data/orderStore";
 import type { ShippingSettings } from "@/lib/checkout";
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
   vantar_packning: "Väntar packning",
   packad: "Packad",
-  skickad: "Skickad",
+  skickad: "Skickad/hämtad",
 };
 
 const STATUS_STYLES: Record<OrderStatus, string> = {
@@ -50,9 +50,11 @@ function isStalePending(order: Order): boolean {
   return Date.now() - new Date(order.createdAt).getTime() > STALE_PENDING_MS;
 }
 
-/** Avbrutna köp ska inte packas. De visas bara under "Alla". */
+const isPaid = (order: Order) => ["paid", "partially_refunded"].includes(order.paymentStatus ?? "paid");
+
+/** Obetalda, avbrutna och återbetalda köp ska inte packas. De visas bara under "Alla". */
 const hasStatus = (order: Order, status: OrderStatus) =>
-  order.status === status && order.paymentStatus !== "cancelled";
+  order.status === status && (status === "skickad" ? order.paymentStatus !== "cancelled" : isPaid(order));
 
 export default function OrdersPanel({
   initialOrders,
@@ -124,11 +126,79 @@ export default function OrdersPanel({
 
   async function handleStatusChange(order: Order, status: OrderStatus) {
     const tracking = trackingFor(order).trim();
-    if (status === "skickad" && !tracking) {
+    const pickup = order.shippingMethod === "ladan";
+    if (pickup && status === "packad" && !confirm("Kunden får nu ett mejl om att paketet kan hämtas. Är det packat?")) {
+      return;
+    }
+    if (status === "skickad" && !pickup && !tracking) {
       setRowError(order.id, "Ange spårningsnummer innan ordern markeras som skickad.");
       return;
     }
+    if (status === "skickad" && !pickup && !confirm("Har du lämnat paketet till DHL? Kunden får ett mejl direkt.")) {
+      return;
+    }
     await patchOrder(order, { status, ...(tracking ? { trackingNumber: tracking } : {}) });
+  }
+
+  async function handleCreateLabel(order: Order) {
+    setUpdatingId(order.id);
+    setRowError(order.id, null);
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}/fraktsedel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rebook: false }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setRowError(order.id, data?.error ?? "Kunde inte skapa fraktsedel.");
+        return;
+      }
+      if (data.order) setOrders((prev) => prev.map((o) => (o.id === order.id ? data.order : o)));
+      // Frakten är inte klar direkt: detaljrutan visar vad som återstår.
+      if (!data.booked) setDetailOrderId(order.id);
+    } catch {
+      setRowError(order.id, "Kunde inte skapa fraktsedel.");
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  /** Nästa sak att göra med ordern, som en knapp direkt i listan. */
+  function nextAction(o: Order) {
+    if (!isPaid(o) || o.status === "skickad") return null;
+    const busy = updatingId === o.id;
+    const main =
+      "whitespace-nowrap rounded-full bg-tegel px-4 py-2 text-xs font-semibold text-krita transition-colors hover:bg-tegel-dark disabled:opacity-60";
+    const button = (label: string, onClick: () => void) => (
+      <button type="button" disabled={busy} onClick={onClick} className={main}>
+        {busy ? "Vänta…" : label}
+      </button>
+    );
+    if (o.shippingMethod === "ladan") {
+      return o.status === "packad"
+        ? button("Kunden har hämtat", () => handleStatusChange(o, "skickad"))
+        : button("Klar att hämta", () => handleStatusChange(o, "packad"));
+    }
+    if (!o.fraktjaktShipmentId) {
+      // Manuellt ifyllt spårningsnummer: ingen bokning behövs.
+      if (o.trackingNumber) return button("Markera skickad", () => handleStatusChange(o, "skickad"));
+      return fraktjaktConfigured ? button("Skapa fraktsedel", () => handleCreateLabel(o)) : null;
+    }
+    if (!o.trackingNumber) return button("Kolla frakten", () => setDetailOrderId(o.id));
+    return (
+      <>
+        <a
+          href={`/api/admin/orders/${o.id}/fraktsedel`}
+          target="_blank"
+          rel="noreferrer"
+          className={main}
+        >
+          Öppna fraktsedel
+        </a>
+        {button("Markera skickad", () => handleStatusChange(o, "skickad"))}
+      </>
+    );
   }
 
   async function handleSaveTracking(order: Order) {
@@ -241,9 +311,6 @@ export default function OrdersPanel({
                   </td>
                   <td className="px-5 py-3.5 text-right font-medium text-kol">
                     {formatPrice(o.total)}
-                    <div className="mt-0.5 text-xs font-normal text-mull">
-                      varav moms 25%: {formatPrice(calculateVatAmount(o.total))}
-                    </div>
                   </td>
                   <td className="px-5 py-3.5">
                     <span
@@ -305,7 +372,9 @@ export default function OrdersPanel({
                     </div>
                   </td>
                   <td className="px-5 py-3.5">
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="w-full text-xs font-semibold text-kol">{o.shippingLabel}</p>
+                      {nextAction(o)}
                       <button
                         onClick={() => setDetailOrderId(o.id)}
                         className="whitespace-nowrap rounded-full border border-kol/15 px-3 py-1.5 text-xs font-medium text-kol transition-colors hover:bg-linne"

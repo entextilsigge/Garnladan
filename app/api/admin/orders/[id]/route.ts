@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAuthorizedRequest } from "@/lib/adminAuth";
 import { getOrderById, updateOrderFulfillment, type OrderStatus } from "@/lib/data/orderStore";
-import { sendShippingNotificationEmail } from "@/lib/email";
+import { sendPickupReadyEmail, sendShippingNotificationEmail } from "@/lib/email";
 
 const VALID_STATUSES: OrderStatus[] = ["vantar_packning", "packad", "skickad"];
 
@@ -31,7 +31,8 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   const nextTrackingNumber: string | undefined =
     typeof body.trackingNumber === "string" ? body.trackingNumber.trim() : existing.trackingNumber;
 
-  if (nextStatus === "skickad" && !nextTrackingNumber) {
+  const pickup = existing.shippingMethod === "ladan";
+  if (nextStatus === "skickad" && !pickup && !nextTrackingNumber) {
     return NextResponse.json(
       { error: "Ett spårningsnummer krävs för att markera ordern som skickad." },
       { status: 400 }
@@ -44,6 +45,10 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   });
   if (!updated) {
     return NextResponse.json({ error: "Ordern hittades inte." }, { status: 404 });
+  }
+
+  if (pickup && nextStatus === "packad" && existing.status === "vantar_packning") {
+    await sendPickupReadyEmail(updated);
   }
 
   // Trigga skickad-mejlet bara på övergången till "skickad" (inte varje
